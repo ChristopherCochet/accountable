@@ -1,8 +1,59 @@
 # Status
 
-**Phase:** Planning (branch `mvp`). No application code yet.
+**Phase:** MVP built, all nine phases (branch `mvp`). Waiting for the owner's click-through.
+
+## Running the app
+
+Install these first: [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome (only the tests need Chrome).
+
+Once, after getting the code (needs the internet):
+
+```
+npm install
+```
+
+Then, every time:
+
+```
+npm run dev
+```
+
+Wait for the line `Application startup complete`, then open http://localhost:5173. The first start also fetches Python 3.12 and the backend libraries, so it needs the internet too. After that the app works offline.
+
+- **Stop:** press `Ctrl+C` in the terminal.
+- **Reset to the sample data:** `npm run seed` (this removes your changes).
+- **Tests:** `npm test`. **Code checks:** `npm run check`. Neither touches your data.
 
 ## Done
+
+- Build phases 1 to 9 of `docs/plan.md`: skeleton, data layer, organizations, contacts, deals, activities and timelines, pipeline, dashboard, polish.
+- Tests: 82 backend (pytest), 62 frontend (Vitest), 27 end to end (Playwright). `npm test` and `npm run check` pass.
+- Run instructions followed from a fresh copy. Each section loaded in under a second, with no console errors and no requests to outside servers.
+- Screens checked by eye at 1440, 1280 and 1024 px. `npm test` saves the pictures in `screenshots/`.
+
+## How the code is laid out
+
+The React app in `frontend/` calls the FastAPI backend in `backend/` under `/api`, and the backend keeps everything in one SQLite file.
+
+- Backend: each area in `app/features/` has a router (HTTP), a service (rules) and a repository (queries). Each request is one database transaction.
+- Frontend: each area in `src/features/` has its pages, forms and data hooks. Shared parts are in `src/components/`.
+- The business rules are in `rules.py` and `rules.ts`, both tested against `shared/rule-cases.json`.
+
+## Success criteria
+
+| # | Criterion | Proof |
+| --- | --- | --- |
+| 1 | One command, sample data | `start.spec.ts`, fresh-copy run |
+| 2 | Add, search, sort, edit, delete, reset | `organizations`, `contacts`, `deals`, `reset` specs |
+| 3 | Status filter, linked records | `contacts.spec.ts`, `deals.spec.ts` |
+| 4 | Pipeline board | `pipeline.spec.ts`, `board.test.ts`, `test_move.py` |
+| 5 | Activities and follow-ups | `activities.spec.ts`, `dashboard.spec.ts` |
+| 6 | Dashboard figures | `test_dashboard.py`, `dashboard.spec.ts` |
+| 7 | Follows the brand | Check by eye, plus contrast checks in `screens.spec.ts`. Owner to confirm. |
+| 8 | Used end to end in a browser | Automated in Chrome. A person has not done it yet. |
+| 9 | Tests pass and the owner confirms | Tests pass. Owner's click-through still to do. |
+
+## Planning, done earlier
 
 - Intent interviewed and clarified in `docs/intent.md`:
   - MVP is a demo and learning build for one user.
@@ -23,6 +74,11 @@
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-27, library versions:** TypeScript 5.9 (the type generator and linter don't support 7 yet) and TanStack Table 8.
+- **2026-12-27, table layout:** long emails wrap before the `@`, so tables fit at 1024 px.
+- **2026-12-27, chart colors:** as in the chosen mockup (Cerulean line, Sea Green bars).
+- **2026-12-27, accessibility check:** `@axe-core/playwright` checks contrast and labels on every screen.
+- **2026-12-27, end-to-end stability:** Chrome runs with `--disable-dev-shm-usage` and the test server has its own Vite cache, so tests can run beside `npm run dev`.
 - **2026-12-27, design patterns:** added dependency injection, central error handling, custom hooks, a query key factory and a shared data table. Forms share only the outer panel, not a config-driven form.
 - **2026-12-27, pipeline cards:** clicking a card opens the deal and dragging moves it. By keyboard, Space picks up and drops, Enter opens.
 - **2026-12-27, code layout:** code is grouped by business area (`features/`), with the same layers inside each.
@@ -47,8 +103,11 @@ The main choices so far, newest first. Details are in `docs/spec.md`.
 
 ## Next
 
-- Start the build with phase 1 of `docs/plan.md` (project skeleton).
+- Owner's click-through: `npm run dev`, then use every section.
 
 ## Open
 
+- Not run on a Mac or Windows computer.
+- Not tried with the network switched off. The browser tests fail on any outside request.
+- In this Codespace, Chrome tabs sometimes crashed during browser tests while another coding session was also running. The last full run passed.
 - Sign-in, several users and a record of who did what are for a later intent.

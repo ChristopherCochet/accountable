@@ -1,0 +1,21 @@
+/// <reference types="vitest/config" />
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+const backendPort = process.env.BACKEND_PORT ?? '8000'
+
+export default defineConfig({
+  // The test server gets its own cache, so it can run beside `npm run dev`.
+  cacheDir: process.env.VITE_CACHE_DIR,
+  plugins: [react(), tailwindcss()],
+  server: {
+    port: 5173,
+    strictPort: true,
+    proxy: { '/api': `http://127.0.0.1:${backendPort}` },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/testSetup.ts'],
+  },
+})

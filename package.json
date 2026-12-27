@@ -1,0 +1,31 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,green \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "uv run --directory backend uvicorn app.main:app --port 8000 --reload --reload-dir app",
+    "dev:frontend": "npm run dev --workspace frontend",
+    "seed": "uv run --directory backend python -m app.seed",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run pytest -q",
+    "test:frontend": "npm run test --workspace frontend",
+    "test:e2e": "playwright test",
+    "check": "uv run ruff check backend && uv run ruff format --check backend && npm run check --workspace frontend && tsc -p e2e && npm run types -- --check",
+    "types": "node scripts/types.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~5.9"
+  }
+}

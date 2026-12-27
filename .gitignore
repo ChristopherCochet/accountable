@@ -77,3 +77,6 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# Pictures taken by e2e/screens.spec.ts
+screenshots/

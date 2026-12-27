@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Instrument Sans', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --color-ink: #073b4c;
+  --color-quiet: #4a6b77;
+  --color-page: #f0f4f5;
+  --color-mist: #cdd8db;
+  --color-line: #e4ebed;
+
+  --color-green: #06d6a0;
+  --color-green-text: #04745a;
+  --color-marigold: #ffc145;
+  --color-marigold-text: #855800;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-cerulean-deep: #0d7295;
+  --color-raspberry: #ef476f;
+  --color-alert: #c01f48;
+  --color-alert-pale: #fde6eb;
+  --color-won: #04956f;
+  --color-won-deep: #04745a;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-sm text-ink antialiased;
+  }
+  h1 {
+    @apply text-[32px] leading-tight font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-base font-semibold;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center rounded-[10px] bg-page px-4 py-2 font-semibold disabled:opacity-60;
+}
+@utility badge {
+  @apply inline-block rounded-md px-2 py-0.5 text-[13px] font-semibold;
+}
+
+@layer components {
+  .num {
+    @apply font-mono whitespace-nowrap tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .panel {
+    @apply rounded-2xl bg-white p-6;
+  }
+  .btn-primary {
+    @apply btn bg-green;
+  }
+  .btn-danger {
+    @apply btn bg-alert text-white;
+  }
+  .input {
+    @apply w-full rounded-[10px] border border-mist bg-white px-3 py-2 aria-invalid:border-alert;
+  }
+  .badge-alert {
+    @apply badge bg-alert text-white;
+  }
+  .link {
+    @apply font-semibold hover:underline;
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "today": "2026-12-15",
+  "defaultProbability": {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0
+  },
+  "deals": [
+    { "name": "due yesterday", "stage": "new", "value": 1000, "probability": 10, "close_date": "2026-12-14", "open": true, "late": true, "expected": 100 },
+    { "name": "due today", "stage": "qualified", "value": 2000, "probability": 25, "close_date": "2026-12-15", "open": true, "late": false, "expected": 500 },
+    { "name": "due tomorrow", "stage": "proposal", "value": 48000, "probability": 60, "close_date": "2026-12-16", "open": true, "late": false, "expected": 28800 },
+    { "name": "half a dollar rounds up", "stage": "negotiation", "value": 2, "probability": 75, "close_date": "2027-01-01", "open": true, "late": false, "expected": 2 },
+    { "name": "exactly half", "stage": "proposal", "value": 5, "probability": 50, "close_date": "2027-01-01", "open": true, "late": false, "expected": 3 },
+    { "name": "won in the past", "stage": "won", "value": 9000, "probability": 100, "close_date": "2026-01-01", "open": false, "late": false, "expected": 9000 },
+    { "name": "lost in the past", "stage": "lost", "value": 9000, "probability": 0, "close_date": "2026-01-01", "open": false, "late": false, "expected": 0 }
+  ],
+  "total": { "expected": 38404 }
+}
