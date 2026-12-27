@@ -12,10 +12,9 @@ The number in the last column is the phase that first creates the file. Later ph
 
 | File | What it's for | Phase |
 | --- | --- | --- |
-| `package.json`, `package-lock.json` | The commands (`dev`, `test`, `check`, `seed`), with `frontend/` as a workspace | 1 |
-| `pyproject.toml`, `uv.lock`, `.python-version` | Python 3.12, backend libraries, Ruff and pytest settings | 1 |
+| `package.json`, `package-lock.json` | The commands (`dev`, `test`, `check`, `seed`, and `types` from phase 3), with `frontend/` as a workspace | 1 |
+| `pyproject.toml`, `uv.lock`, `.python-version` | Python 3.12, backend libraries, Ruff, pytest and Alembic settings | 1 |
 | `playwright.config.ts` | End-to-end setup: installed Chrome, own ports, own database | 1 |
-| `docs/RUNNING.md` | For a new user: what to install first, and how to start, stop and reset the app | 1 |
 
 ### Backend (`backend/`)
 
@@ -23,12 +22,13 @@ The number in the last column is the phase that first creates the file. Later ph
 | --- | --- | --- |
 | `app/main.py` | Starts the app, connects the routers, turns errors into short messages | 1 |
 | `app/config.py` | Database path and "today", both replaceable in tests | 1 |
-| `app/db.py` | The four tables, constraints, indexes, transactions, create-if-missing | 2 |
+| `app/db.py` | The four tables, constraints, indexes and transactions | 2 |
+| `migrations/` | Alembic: the first migration creates the tables. They run when the backend starts. | 2 |
 | `app/rules.py` | Stages, probabilities, open, late, expected revenue | 2 |
-| `app/repositories/` | `organizations.py`, `contacts.py`, `deals.py`, `activities.py`: all the queries | 2 |
+| `app/features/<area>/repository.py` | All the queries for organizations, contacts, deals and activities | 2 |
 | `app/seed.py` | Sample data, dated relative to today | 2 |
-| `app/schemas/`, `app/routers/`, `app/services/` | One file each per area: `organizations` (3), `contacts` (4), `deals` (5), `activities` (6), `dashboard` (8) | 3 to 8 |
-| `app/services/deletes.py` | Counts what a delete would remove, for the confirm dialog | 3 |
+| `app/features/<area>/` | `router.py`, `service.py`, `schemas.py` for `organizations` (3), `contacts` (4), `deals` (5), `activities` (6), `dashboard` (8) | 3 to 8 |
+| `app/deletes.py` | Counts what a delete would remove, for the confirm dialog | 3 |
 | `tests/` | pytest files, listed under Proof | 1 onward |
 
 ### Frontend (`frontend/`)
@@ -39,13 +39,13 @@ The number in the last column is the phase that first creates the file. Later ph
 | `src/main.tsx`, `src/App.tsx` | Start-up and page routes | 1 |
 | `src/theme/` | Brand colors and fonts, used as the Tailwind theme | 1 |
 | `src/components/Layout.tsx` | Slim sidebar and page frame | 1 |
-| `src/api/` | `client.ts`, then one file of data hooks per area | 1 onward |
+| `src/api/` | `client.ts` (1), and `schema.ts`, the types generated from the backend (3) | 1 onward |
 | `src/rules.ts`, `src/format.ts` | The same rules as the backend; money and date text | 3 (stage rules in 5) |
 | `src/components/` shared parts | `DataTable`, `FormPanel`, `ConfirmDelete`, `Toast`, `EmptyState`, `Loading` | 3 |
-| `src/pages/` lists and detail pages | Organizations (3), Contacts (4), Deals (5) | 3 to 5 |
-| `src/components/Timeline.tsx`, `ActivityForm.tsx` | Timeline and "Log activity" | 6 |
-| `src/pages/Pipeline.tsx`, `src/components/pipeline/` | Board, column, card, and `board.ts` for the ordering and totals logic | 7 |
-| `src/pages/Dashboard.tsx`, `src/components/dashboard/` | River, line chart, bar chart, follow-ups, recent activity | 8 |
+| `src/features/<area>/` | List and detail pages, forms and data hooks: organizations (3), contacts (4), deals (5) | 3 to 5 |
+| `src/features/activities/` | `Timeline.tsx`, `ActivityForm.tsx` | 6 |
+| `src/features/pipeline/` | Board, column, card, and `board.ts` for the ordering and totals logic | 7 |
+| `src/features/dashboard/` | River, line chart, bar chart, follow-ups, recent activity | 8 |
 
 ### Tests shared by both sides
 
@@ -56,7 +56,7 @@ The number in the last column is the phase that first creates the file. Later ph
 
 ### Existing files
 
-- `docs/STATUS.md`: updated at the end of every phase and whenever a decision is made. Run instructions go in `docs/RUNNING.md`.
+- `docs/STATUS.md`: updated at the end of every phase and whenever a decision is made. Phase 1 adds what to install, and how to start, stop and reset the app.
 - `docs/spec.md`: only if a decision changes.
 - `.gitignore`: already covers the database, `node_modules` and test output. Change only if something slips through.
 - `README.md`, `docs/intent.md`, `docs/mockups/`, `course/` and `community_contributions/`: not touched.
@@ -84,7 +84,7 @@ Under each phase are the requirements it meets. **C1 to C9** are the success cri
 
 ### Phase 2. Data layer
 
-**Builds:** All four tables, rules, repositories, sample data, `npm run seed`
+**Builds:** All four tables, the first migration, rules, repositories, sample data, `npm run seed`
 
 **Done when:** A new database fills itself. Data survives a restart. `npm run seed` resets it.
 
@@ -94,11 +94,12 @@ Under each phase are the requirements it meets. **C1 to C9** are the success cri
 - C2 (part): changes are kept after a restart, and the reset command works
 - Intent, sample data: realistic records, dated relative to today
 - D5: the usual probability for each stage
+- Spec: the database can be changed later without losing data
 - D12: tests use their own data and database
 
 ### Phase 3. Organizations
 
-**Builds:** API, table, form, delete dialog, detail page. Builds the shared parts that contacts and deals reuse.
+**Builds:** API, table, form, delete dialog, detail page. Builds the shared parts that contacts and deals reuse, including the generated data types.
 
 **Done when:** You can add, find, sort, edit and delete an organization, and it's still there after a reload.
 
@@ -226,6 +227,7 @@ Under each phase are the requirements it meets. **C1 to C9** are the success cri
 | --- | --- | --- |
 | **Dragging is fiddly.** Moving between columns, dropping into an empty column, and keyboard dragging are where boards usually break. | High | Try it in phase 1. Keep the ordering logic in `board.ts`, separate from the screen, so it can be tested without a browser. Check in the trial that a click opens the deal and a drag doesn't. |
 | **Hidden deals upset the order.** Won and Lost hide older deals, so the place you see isn't the place that's saved. | High | One clear rule: a card goes directly before the visible card below it. If there is none, it goes directly after the last visible card. Tested on its own. |
+| **A later database change loses data**, or SQLite can't alter a table. | Medium | Alembic migrations from the start, in its mode that rebuilds SQLite tables when needed. A test checks the migrations match the tables. |
 | **The rules exist twice**, in Python and TypeScript, and could drift apart. | Medium | Both sides are tested against `shared/rule-cases.json`. An end-to-end test compares board and dashboard totals. |
 | **Dates break tests.** "Late", "this month" and "last 90 days" all depend on today, and midnight or a month end can cause odd failures. | Medium | "Today" comes from one place in the backend and can be fixed in tests. Fixed dates in unit tests. |
 | **Fast clicks overlap.** Two quick drags could save in the wrong order. | Medium | Send moves one at a time, and refresh from the server after the last one. |
@@ -252,7 +254,7 @@ Decided on 2026-12-27. The spec has the details.
 | --- | --- | --- |
 | `test_health.py` | The backend starts and answers | 1 |
 | `test_rules.py` | Default probability per stage, open, late (yesterday, today, tomorrow), expected revenue, all from the shared cases | 2 |
-| `test_db.py` | The database refuses bad data: an activity on both or neither record, an unknown stage, a probability of 101. Data is still there after closing and reopening the file. | 2 |
+| `test_db.py` | The database refuses bad data: an activity on both or neither record, an unknown stage, a probability of 101. Data is still there after closing and reopening the file. The migrations produce the same tables as `db.py`. | 2 |
 | `test_seed.py` | Right counts, all stages and statuses used, at least 3 late deals, 3 overdue follow-ups and 6 due in the next 2 weeks, no more than two months without a win, checked for several different "today" dates. Reset wipes earlier changes. | 2 |
 | `test_organizations.py` | Add, list, edit, delete. Duplicate name refused whatever the case (`409`). Website rules. Spaces are trimmed, and a name of only spaces is refused. Deleting removes its contacts, deals and activities. | 3 |
 | `test_delete_impact.py` | The counts shown before a delete match what is actually deleted | 3, then 4 and 5 |
@@ -277,9 +279,9 @@ Each API file also covers "not found" (`404`) and invalid input (`422`).
 | `components/ConfirmDelete.test.tsx` | Lists what goes with the record. Cancel deletes nothing. | 3 |
 | Form tests, one per form | Required fields (only spaces doesn't count), trimming, limits and formats, message next to the field, typed text kept after a failed save | 3 to 6 |
 | `rules.test.ts` | The same shared cases as the backend | 5 |
-| `components/Timeline.test.tsx` | Newest first. System entries have no actions. | 6 |
-| `components/pipeline/board.test.ts` | Order and totals after a move, the 90-day limit, and drops into a column with hidden deals | 7 |
-| `components/dashboard/River.test.tsx` | Heights match the values, including zero | 8 |
+| `features/activities/Timeline.test.tsx` | Newest first. System entries have no actions. | 6 |
+| `features/pipeline/board.test.ts` | Order and totals after a move, the 90-day limit, and drops into a column with hidden deals | 7 |
+| `features/dashboard/River.test.tsx` | Heights match the values, including zero | 8 |
 
 ### End-to-end tests (Playwright, installed Chrome)
 
@@ -305,5 +307,5 @@ Tests can't prove these, and the MVP isn't done without them.
 - **Full walkthrough (criterion 8):** every section and action in a real browser, with the console open.
 - **Offline:** the app used with the network off.
 - **Speed:** with the sample data, each page shows its content within about a second.
-- **Run instructions:** `docs/RUNNING.md` followed step by step from a fresh copy.
+- **Run instructions:** the steps in `docs/STATUS.md` followed one by one from a fresh copy.
 - **Owner's click-through (criterion 9):** you use it yourself and say it works and feels right.

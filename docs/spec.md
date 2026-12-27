@@ -58,24 +58,29 @@ pyproject.toml, uv.lock repo root (per the stack)
 backend/
   app/
     main.py             FastAPI app, router wiring
-    db.py               engine, tables (SQLAlchemy Core), create-if-missing
+    config.py           database path and "today"
+    db.py               engine and tables (SQLAlchemy Core)
     rules.py            stages, probabilities, open/late, expected revenue
-    schemas/            Pydantic models
-    routers/            organizations, contacts, deals, activities, dashboard
-    services/           deals (move, stage log), contacts (status log), deletes, dashboard
-    repositories/       one module per table
+    deletes.py          what a delete would remove, across areas
     seed.py             sample data, relative to today; `npm run seed` calls it
+    features/           one folder per area: organizations, contacts, deals,
+                        activities, dashboard. Each holds its router.py,
+                        service.py, repository.py and schemas.py
+  migrations/           Alembic database changes, in order
   tests/                pytest
 frontend/
   src/
-    api/                typed fetch client + TanStack Query hooks
-    components/         Table, Modal, ConfirmDelete, Timeline, forms, charts
-    pages/              Dashboard, Organizations, Contacts, Deals, Pipeline, detail pages
+    features/           one folder per area: organizations, contacts, deals,
+                        activities, pipeline, dashboard. Pages, forms, data hooks
+    components/         shared parts: DataTable, FormPanel, ConfirmDelete
+    api/                typed fetch client, types generated from the backend
     rules.ts            stages, probabilities, open/late, formatMoney
     theme/              brand tokens (CSS variables), fonts
   (Vitest tests next to the code)
 e2e/                    Playwright Test, own database, starts the app itself
 ```
+
+Code is grouped by business area, so a new area such as products or invoices is a new folder. Inside an area the layers stay the same. A folder only has the files it needs. Code used by several areas sits outside `features/`.
 
 Library choices (popular and well supported, per the stack):
 
@@ -89,6 +94,8 @@ Library choices (popular and well supported, per the stack):
 | Forms and validation | React Hook Form + Zod |
 | Styling | Tailwind CSS, with the brand tokens as its theme |
 | Backend validation | Pydantic (comes with FastAPI) |
+| Database changes | Alembic |
+| Frontend data types | openapi-typescript, from the backend's API description |
 | Run two processes | concurrently |
 
 ## Data model
@@ -124,7 +131,13 @@ Constraints in the database: one-of check on `activity.contact_id` / `deal_id`, 
 - Changing a contact's status writes a `status_change` activity: "Status changed from Lead to Qualified".
 - Ordering: `position` is a whole number within each stage, counted from 0. A move renumbers the source and target columns in one transaction, so it always stays tidy. Dropping at the top or bottom, or in between, all work the same way.
 
+### Changing the database later
+
+The tables are created and changed by Alembic migrations. The backend applies any new ones when it starts, so an existing database gains new tables and columns and keeps its data.
+
 ## API
+
+The frontend's data types are generated from the backend's API description (`npm run types`), and `npm run check` fails if they are out of date.
 
 All under `/api`, JSON in and out. Errors use normal HTTP codes with a short message (`404` not found, `422` invalid, `409` conflict such as a duplicate organization name).
 
@@ -222,9 +235,9 @@ Created on first start when the database is new, and by `npm run seed` (which wi
 
 Once, after getting the code: `npm install`, which needs the internet (so does the first `npm run dev`, which fetches Python 3.12 and the backend libraries). After that, `npm run dev` is the only command needed and the app works offline.
 
-`docs/RUNNING.md` tells a new user, in plain words, what to install first, and how to start, stop and reset the app.
+`docs/STATUS.md` tells a new user, in plain words, what to install first, and how to start, stop and reset the app (per the stack).
 
-Per the stack: `npm run dev` (backend and frontend together), `npm test`, `npm run seed`. The database is a single file at `backend/data/accountable.db`, which is git-ignored. The backend creates the tables and the sample data if the file doesn't exist. The test run uses its own database file and different ports, so it never touches your data and can run while `npm run dev` is up.
+Per the stack: `npm run dev` (backend and frontend together), `npm test`, `npm run seed`. The database is a single file at `backend/data/accountable.db`, which is git-ignored. The backend brings the database up to date when it starts, and adds the sample data when the database is new. The test run uses its own database file and different ports, so it never touches your data and can run while `npm run dev` is up.
 
 ## Testing
 
@@ -292,7 +305,7 @@ Error messages say what to fix in plain words, such as "Enter a name", and the f
 Each step ends with the "Before a build step is done" checks above.
 
 1. **Skeleton:** root `package.json`, `pyproject.toml` (Python pinned to `>=3.12,<3.13`), backend app with health route, Vite app, `npm run dev`, `npm test` wired with one test each, `npm run check`, brand tokens and fonts.
-2. **Data layer:** tables, rules, repositories, seed and `npm run seed`.
+2. **Data layer:** tables, the first migration, rules, repositories, seed and `npm run seed`.
 3. **Organizations end to end:** API, table, form, delete-impact dialog, detail page. This sets the pattern for the other two.
 4. **Contacts** with the status filter and status-change logging.
 5. **Deals** with stage rules, late marking and the deal detail page.
