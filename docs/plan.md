@@ -15,6 +15,7 @@ The number in the last column is the phase that first creates the file. Later ph
 | `package.json`, `package-lock.json` | The commands (`dev`, `test`, `check`, `seed`), with `frontend/` as a workspace | 1 |
 | `pyproject.toml`, `uv.lock`, `.python-version` | Python 3.12, backend libraries, Ruff and pytest settings | 1 |
 | `playwright.config.ts` | End-to-end setup: installed Chrome, own ports, own database | 1 |
+| `docs/RUNNING.md` | For a new user: what to install first, and how to start, stop and reset the app | 1 |
 
 ### Backend (`backend/`)
 
@@ -55,7 +56,7 @@ The number in the last column is the phase that first creates the file. Later ph
 
 ### Existing files
 
-- `docs/STATUS.md`: updated at the end of every phase and whenever a decision is made. Phase 1 adds how to run the app.
+- `docs/STATUS.md`: updated at the end of every phase and whenever a decision is made. Run instructions go in `docs/RUNNING.md`.
 - `docs/spec.md`: only if a decision changes.
 - `.gitignore`: already covers the database, `node_modules` and test output. Change only if something slips through.
 - `README.md`, `docs/intent.md`, `docs/mockups/`, `course/` and `community_contributions/`: not touched.
@@ -68,13 +69,13 @@ Under each phase are the requirements it meets. **C1 to C9** are the success cri
 
 ### Phase 1. Skeleton
 
-**Builds:** Both apps, all four commands (`seed` is filled in by phase 2), sidebar, brand colors and fonts, one test of each kind. Also a short throwaway trial of dragging cards between columns, to settle the library early.
+**Builds:** Both apps, all four commands (`seed` is filled in by phase 2), sidebar with the logo, brand colors and fonts, run instructions, one test of each kind. Also a short throwaway trial of dragging cards between columns, to settle the library early.
 
 **Done when:** `npm run dev` shows the branded frame with data from a health check. `npm test` and `npm run check` pass.
 
 **Requirements met:**
 
-- C1 (part): one command starts the app and it opens in a browser
+- C1 (part): one documented command starts the app and it opens in a browser
 - C7 (part): brand frame, colors and fonts
 - C9 (part): the automated test run exists
 - D1: fonts ship with the app, so they work offline
@@ -160,6 +161,7 @@ Under each phase are the requirements it meets. **C1 to C9** are the success cri
 **Requirements met:**
 
 - C4: drag between and within columns, the order is kept, totals change at once, add a deal in a column, late cards stand out
+- Spec: clicking a card opens the deal
 - D9 (part): the board totals follow the shared rules
 - D15: columns shrink, then the board scrolls sideways
 - Spec: Won and Lost show the last 90 days
@@ -192,6 +194,7 @@ Under each phase are the requirements it meets. **C1 to C9** are the success cri
 - C7: every screen follows the brand
 - C8: used end to end in a real browser, with no console errors
 - C9: the tests pass and you confirm it works and feels right
+- C1: the run instructions work when followed from a fresh copy
 - Intent, constraints: works with no internet
 
 ### Where each success criterion is finished
@@ -221,7 +224,7 @@ Under each phase are the requirements it meets. **C1 to C9** are the success cri
 
 | Risk | How likely | What we do about it |
 | --- | --- | --- |
-| **Dragging is fiddly.** Moving between columns, dropping into an empty column, and keyboard dragging are where boards usually break. | High | Try it in phase 1. Keep the ordering logic in `board.ts`, separate from the screen, so it can be tested without a browser. |
+| **Dragging is fiddly.** Moving between columns, dropping into an empty column, and keyboard dragging are where boards usually break. | High | Try it in phase 1. Keep the ordering logic in `board.ts`, separate from the screen, so it can be tested without a browser. Check in the trial that a click opens the deal and a drag doesn't. |
 | **Hidden deals upset the order.** Won and Lost hide older deals, so the place you see isn't the place that's saved. | High | One clear rule: a card goes directly before the visible card below it. If there is none, it goes directly after the last visible card. Tested on its own. |
 | **The rules exist twice**, in Python and TypeScript, and could drift apart. | Medium | Both sides are tested against `shared/rule-cases.json`. An end-to-end test compares board and dashboard totals. |
 | **Dates break tests.** "Late", "this month" and "last 90 days" all depend on today, and midnight or a month end can cause odd failures. | Medium | "Today" comes from one place in the backend and can be fixed in tests. Fixed dates in unit tests. |
@@ -251,7 +254,7 @@ Decided on 2026-12-27. The spec has the details.
 | `test_rules.py` | Default probability per stage, open, late (yesterday, today, tomorrow), expected revenue, all from the shared cases | 2 |
 | `test_db.py` | The database refuses bad data: an activity on both or neither record, an unknown stage, a probability of 101. Data is still there after closing and reopening the file. | 2 |
 | `test_seed.py` | Right counts, all stages and statuses used, at least 3 late deals, 3 overdue follow-ups and 6 due in the next 2 weeks, no more than two months without a win, checked for several different "today" dates. Reset wipes earlier changes. | 2 |
-| `test_organizations.py` | Add, list, edit, delete. Duplicate name refused whatever the case (`409`). Website rules. Deleting removes its contacts, deals and activities. | 3 |
+| `test_organizations.py` | Add, list, edit, delete. Duplicate name refused whatever the case (`409`). Website rules. Spaces are trimmed, and a name of only spaces is refused. Deleting removes its contacts, deals and activities. | 3 |
 | `test_delete_impact.py` | The counts shown before a delete match what is actually deleted | 3, then 4 and 5 |
 | `test_contacts.py` | Add, list, filter, edit, delete. A status change writes one entry, and saving without a change writes none. Deleting keeps the deals and clears their main contact. Moving organization clears it too. | 4 |
 | `test_deals.py` | Add, list, edit, delete. Main contact from another organization refused (`422`). A stage change sets probability, writes an entry and goes to the top. A typed probability is kept until the stage changes, and refused on Won and Lost. Close date set to today on Won and Lost, and kept when the deal is reopened. | 5 |
@@ -259,6 +262,8 @@ Decided on 2026-12-27. The spec has the details.
 | `test_timelines.py` | The right entries, newest first, for an organization, a contact and a deal | 6 |
 | `test_move.py` | Top, middle, bottom, empty column, same column up and down. Positions stay 0, 1, 2 with no gaps. A move within a column writes no entry. A failure halfway changes nothing. | 7 |
 | `test_dashboard.py` | Every figure against a small hand-worked example, including empty months, year end and an empty database | 8 |
+
+Every API file with text fields also checks that spaces are trimmed and required text can't be only spaces.
 
 Each API file also covers "not found" (`404`) and invalid input (`422`).
 
@@ -270,7 +275,7 @@ Each API file also covers "not found" (`404`) and invalid input (`422`).
 | `format.test.ts` | `$48,000 USD`, `$48k`, dates and "2 hours ago" | 3 |
 | `components/DataTable.test.tsx` | Search, sort up and down (numbers and dates as well as text), empty state | 3 |
 | `components/ConfirmDelete.test.tsx` | Lists what goes with the record. Cancel deletes nothing. | 3 |
-| Form tests, one per form | Required fields, limits and formats, message next to the field, typed text kept after a failed save | 3 to 6 |
+| Form tests, one per form | Required fields (only spaces doesn't count), trimming, limits and formats, message next to the field, typed text kept after a failed save | 3 to 6 |
 | `rules.test.ts` | The same shared cases as the backend | 5 |
 | `components/Timeline.test.tsx` | Newest first. System entries have no actions. | 6 |
 | `components/pipeline/board.test.ts` | Order and totals after a move, the 90-day limit, and drops into a column with hidden deals | 7 |
@@ -283,12 +288,12 @@ Every test fails on a browser console error, or on any request to an outside ser
 | File in `e2e/` | What it proves | Success criterion | Phase |
 | --- | --- | --- | --- |
 | `start.spec.ts` | The app opens on the dashboard, and every section shows sample data | 1 | 1, finished in 8 |
-| `organizations.spec.ts` | Add, search, sort, edit, delete with the right warning, reload | 2, 3 | 3 |
-| `contacts.spec.ts` | The same, plus the status filter and links to the organization and deals | 2, 3 | 4 |
-| `deals.spec.ts` | The same, plus the stage filter, late badge and linked records | 2, 3 | 5 |
-| `activities.spec.ts` | Log an activity with a follow-up, see it first in the timeline, edit it, delete it. Stage and status changes appear by themselves. | 5 | 6 |
-| `pipeline.spec.ts` | Drag to another column and within one, by mouse and by keyboard. Totals change before the server answers. Order, stage and probability are right after a reload and in the Deals table. Add in a column. Late cards stand out. A failed save puts the card back. Reopening a won deal opens its edit form. "See all" opens the filtered list. | 4 | 7 |
-| `dashboard.spec.ts` | Winning a deal changes the figures and charts. A new follow-up appears, and goes when marked done. Open totals match the board. | 5, 6 | 8 |
+| `organizations.spec.ts` | Add, search, sort, edit, delete with the right warning, reload. Click a row to open its page, then edit and delete from there. | 2, 3 | 3 |
+| `contacts.spec.ts` | The same, including from the record's page, plus the status filter and links to the organization and deals | 2, 3 | 4 |
+| `deals.spec.ts` | The same, including from the record's page, plus the stage filter, late badge and linked records | 2, 3 | 5 |
+| `activities.spec.ts` | Log an activity with a follow-up, see it first in the timeline, edit it, tick its follow-up as done and undo it, delete it. Stage and status changes appear by themselves. | 5 | 6 |
+| `pipeline.spec.ts` | Drag to another column and within one, by mouse and by keyboard. Totals change before the server answers. Order, stage and probability are right after a reload and in the Deals table. Add in a column. Clicking a card, or pressing Enter on it, opens the deal, and dragging doesn't. Late cards stand out. A failed save puts the card back. Reopening a won deal opens its edit form. "See all" opens the filtered list. | 4 | 7 |
+| `dashboard.spec.ts` | Winning a deal changes the figures and charts. A new follow-up appears, and goes when marked done. The overdue count is right and drops when an overdue one is done. Open totals match the board. | 5, 6 | 8 |
 | `reset.spec.ts` | A change survives a restart, and `npm run seed` brings the sample data back | 2 | 9 |
 | `screens.spec.ts` | Takes a screenshot of every screen at 1440, 1280 and 1024 px, for the check by eye | 7 | 9 |
 
@@ -299,4 +304,6 @@ Tests can't prove these, and the MVP isn't done without them.
 - **Look and feel (criterion 7):** every screen compared with the brand and the final mockups.
 - **Full walkthrough (criterion 8):** every section and action in a real browser, with the console open.
 - **Offline:** the app used with the network off.
+- **Speed:** with the sample data, each page shows its content within about a second.
+- **Run instructions:** `docs/RUNNING.md` followed step by step from a fresh copy.
 - **Owner's click-through (criterion 9):** you use it yourself and say it works and feels right.

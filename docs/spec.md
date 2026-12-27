@@ -187,7 +187,7 @@ Layout: a slim, white, fixed left sidebar (logo mark, then five sections, each a
 
 - One column per stage: New, Qualified, Proposal, Negotiation, Won, Lost. The column header is a solid block in the stage color and shows the stage name, deal count, total value and expected revenue. A "+" in each header adds a deal at that stage.
 - A board summary at the top: total open value and total expected revenue, left out of Won and Lost.
-- A card shows deal name, organization, value, probability and close date. Open deals also have a small bar for their probability, in the stage color. Late cards have a pale Raspberry background and say "Late, was due Dec 15". Drag by the whole card. Keyboard dragging works through dnd-kit.
+- A card shows deal name, organization, value, probability and close date. Open deals also have a small bar for their probability, in the stage color. Late cards have a pale Raspberry background and say "Late, was due Dec 15". Drag by the whole card. Clicking a card without dragging it opens the deal. Keyboard dragging works through dnd-kit: Space picks up and drops a card, and Enter opens the deal.
 - Dropping anywhere in a column, including higher or lower in its own column, keeps it there. The totals change on drop, before the server answers. On failure the card snaps back and a message appears.
 - Columns shrink to a minimum width, then the board scrolls sideways. Won and Lost stay visible, with shorter cards and no probability bar.
 - Won and Lost show only deals with a close date in the last 90 days or later, so they don't grow forever. Their count and totals cover the same deals, and the header says "Last 90 days". A "See all" link at the bottom opens the Deals table filtered to that stage (`/deals?stage=won`). Older deals are hidden from the board only: the dashboard and the Deals table still include them. A drop is saved as a position in the full column, so hidden deals keep their order.
@@ -221,6 +221,8 @@ Created on first start when the database is new, and by `npm run seed` (which wi
 ## Run and reset
 
 Once, after getting the code: `npm install`, which needs the internet (so does the first `npm run dev`, which fetches Python 3.12 and the backend libraries). After that, `npm run dev` is the only command needed and the app works offline.
+
+`docs/RUNNING.md` tells a new user, in plain words, what to install first, and how to start, stop and reset the app.
 
 Per the stack: `npm run dev` (backend and frontend together), `npm test`, `npm run seed`. The database is a single file at `backend/data/accountable.db`, which is git-ignored. The backend creates the tables and the sample data if the file doesn't exist. The test run uses its own database file and different ports, so it never touches your data and can run while `npm run dev` is up.
 

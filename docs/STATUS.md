@@ -23,6 +23,8 @@
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-27, pipeline cards:** clicking a card opens the deal and dragging moves it. By keyboard, Space picks up and drops, Enter opens.
+- **2026-12-27, run instructions:** they go in `docs/RUNNING.md`, written in phase 1 and checked in phase 9.
 - **2026-12-27, dashboard figures:** the dashboard's figures are those in the chosen mockup (open pipeline, expected revenue, revenue and deals won this month), plus an overdue count on the follow-ups panel. No year-to-date totals, open deal count or tiles.
 - **2026-12-27, build plan:** nine phases, as laid out in `docs/plan.md`.
 - **2026-12-27, install step:** a one-time `npm install`, then `npm run dev` is the one command.
