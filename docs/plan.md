@@ -39,7 +39,7 @@ The number in the last column is the phase that first creates the file. Later ph
 | `src/main.tsx`, `src/App.tsx` | Start-up and page routes | 1 |
 | `src/theme/` | Brand colors and fonts, used as the Tailwind theme | 1 |
 | `src/components/Layout.tsx` | Slim sidebar and page frame | 1 |
-| `src/api/` | `client.ts` (1), and `schema.ts`, the types generated from the backend (3) | 1 onward |
+| `src/api/` | `client.ts` (1), then `queryKeys.ts` and `schema.ts`, the types generated from the backend (3) | 1 onward |
 | `src/rules.ts`, `src/format.ts` | The same rules as the backend; money and date text | 3 (stage rules in 5) |
 | `src/components/` shared parts | `DataTable`, `FormPanel`, `ConfirmDelete`, `Toast`, `EmptyState`, `Loading` | 3 |
 | `src/features/<area>/` | List and detail pages, forms and data hooks: organizations (3), contacts (4), deals (5) | 3 to 5 |
@@ -219,7 +219,10 @@ Under each phase are the requirements it meets. **C1 to C9** are the success cri
 - The organization page is built in phase 3 without its linked records. Phase 4 adds its contacts, phase 5 its deals and phase 6 its timeline, each with its checks in `organizations.spec.ts`.
 - The dashboard comes last because it adds up everything else.
 
-**Patterns used:** repository (queries in one place), service layer with one transaction per change, and optimistic update on the board (move first, undo if the save fails).
+**Patterns used** (the spec says more about each):
+
+- **Back end:** repository, service layer with one transaction per change, dependency injection, central error handling.
+- **Front end:** custom hooks, a query key factory, one shared `DataTable` and form panel, and optimistic update on the board (move first, undo if the save fails).
 
 ## 3. Risks
 

@@ -49,6 +49,11 @@ Patterns used where they fit:
 - **Service layer / Unit of work:** a move or a delete changes several rows (the deal, its column order, a timeline entry). One service call runs in one database transaction, so it all happens or none of it does.
 - **Single source of truth for rules:** stage list, default probabilities and "open" and "late" live in one backend module and one frontend module, not scattered.
 - **Optimistic update (frontend):** the board changes the moment you drop a card, then confirms with the server and rolls back with a message if it fails.
+- **Dependency injection (FastAPI `Depends`):** each request is handed its database connection and "today", so tests can pass in their own.
+- **Central error handling:** services raise plain errors such as "not found" or "name taken", and one place in `main.py` turns them into `404`, `409` or `422`.
+- **Custom hooks:** each area has its own data hooks, such as `useDeals` and `useMoveDeal`, so screens don't fetch or save directly.
+- **Query key factory:** one file names all the cached data, and each change uses it to say what to reload, so screens don't show different figures.
+- **Shared components:** one `DataTable`, given each area's columns. Forms share only the outer panel (Save, Cancel, error display) and each area writes its own fields.
 
 ## Repo layout
 
@@ -73,7 +78,7 @@ frontend/
     features/           one folder per area: organizations, contacts, deals,
                         activities, pipeline, dashboard. Pages, forms, data hooks
     components/         shared parts: DataTable, FormPanel, ConfirmDelete
-    api/                typed fetch client, types generated from the backend
+    api/                typed fetch client, query keys, types generated from the backend
     rules.ts            stages, probabilities, open/late, formatMoney
     theme/              brand tokens (CSS variables), fonts
   (Vitest tests next to the code)

@@ -23,6 +23,7 @@
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-27, design patterns:** added dependency injection, central error handling, custom hooks, a query key factory and a shared data table. Forms share only the outer panel, not a config-driven form.
 - **2026-12-27, pipeline cards:** clicking a card opens the deal and dragging moves it. By keyboard, Space picks up and drops, Enter opens.
 - **2026-12-27, code layout:** code is grouped by business area (`features/`), with the same layers inside each.
 - **2026-12-27, database changes:** Alembic migrations from phase 2, so later changes keep the data.
