@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Accountable mockup C: dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{display:grid;grid-template-columns:104px minmax(0,1fr);min-height:100vh}
+aside{padding:24px 0;;background:#fff;text-align:center}
+.brand{justify-content:center}
+nav{display:grid;gap:6px;margin-top:28px;padding:0 8px}
+nav a{display:grid;justify-items:center;gap:4px;padding:10px 0;border-radius:14px;font-size:13px;color:var(--quiet)}
+nav a[aria-current]{background:var(--ink);color:#fff;font-weight:600}
+main{padding:28px 32px 40px;min-width:0}
+.lead{display:flex;gap:56px;align-items:end;margin-bottom:22px}
+.lead h1{margin-right:auto;font-size:32px;max-width:13em}
+.lead dt{color:var(--quiet);font-size:15px}.lead dd{margin:0;font-size:30px;font-weight:600;letter-spacing:-.04em;line-height:1.2}
+.lead dl{display:flex;gap:44px}
+.flow{background:#fff;border-radius:28px;padding:26px 0 24px;overflow:hidden}
+.flow h2{padding:0 28px 18px}
+.legend{display:grid;grid-template-columns:repeat(5,1fr);margin-top:18px}
+.legend div{padding-left:28px}.legend b{font-size:16px;font-weight:600;display:block}.legend .num{font-size:17px;font-weight:600}.legend .n{font-size:14px;font-weight:400}
+.two{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;margin:36px 0 32px;padding:0 4px}
+.big{font-size:26px;font-weight:600;margin:2px 0 12px;display:block}
+.lists{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+.panel{background:#fff;border-radius:20px;padding:22px 26px}
+.tasks{margin-top:10px}.tasks li{display:grid;grid-template-columns:66px 1fr auto;gap:14px;align-items:center;padding:8px 0}
+.tasks b{font-weight:600}.tasks button{background:var(--page);padding:8px 14px;border-radius:10px}
+.tasks .badge{margin-right:8px}
+.act{margin-top:10px}.act li{padding:7px 0 7.500px}
+</style>
+</head>
+<body>
+<aside><a class="brand" href="c-dashboard.html" id="brand" aria-label="Accountable"></a><nav id="nav" aria-label="Main"></nav></aside>
+<main>
+  <header class="lead"><h1>Dashboard</h1><dl id="figs"></dl></header>
+  <section class="flow"><h2>Value reaching each stage</h2><div id="river"></div><div class="legend" id="legend"></div></section>
+  <div class="two">
+    <section><h2>Revenue won per month</h2><span class="big" id="rev"></span><div id="line"></div></section>
+    <section><h2>Deals won per month</h2><span class="big" id="cnt"></span><div id="bars"></div></section>
+  </div>
+  <div class="lists">
+    <section class="panel"><h2>Follow-ups</h2><ul class="tasks" id="tasks"></ul></section>
+    <section class="panel"><h2>Recent activity</h2><ul class="act" id="act"></ul></section>
+  </div>
+</main>
+<script src="shared/mock.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('brand').innerHTML = sails('#073B4C', '#06D6A0');
+$('nav').innerHTML = nav('c', 'dashboard');
+$('figs').innerHTML = `<div><dt>Open pipeline</dt><dd>${usd(value(OPEN))}</dd></div><div><dt>Expected revenue</dt><dd>${usd(expected(OPEN))}</dd></div>`;
+$('legend').innerHTML = FUNNEL.map(f => `<div><b>${f.name}</b>${usd(f.value)}<br><span class="quiet">${plural(f.count, 'deal')}</span></div>`).join('');
+const now = ' <span class="quiet" style="font-size:15px;font-weight:400">this month</span>';
+$('rev').innerHTML = usd(THIS_MONTH.revenue) + now; $('cnt').innerHTML = num(THIS_MONTH.count) + now;
+$('tasks').innerHTML = FOLLOWUPS.map(f => `<li><span class="${f.overdue ? 'late' : 'quiet'}">${num(day(f.date))}</span><span>${f.overdue ? '<span class="badge">Overdue</span>' : ''}<b>${f.text}</b><br><span class="quiet">${f.about}, ${f.org}</span></span><button aria-label="Mark done: ${f.text}">Done</button></li>`).join('');
+$('act').innerHTML = ACTIVITY.map(a => `<li>${a.text}<br><span class="quiet">${a.about}, ${a.when.toLowerCase()}</span></li>`).join('');
+draw(() => { const w = $('river').clientWidth;
+  river($('river'), { h: 250, edges: [0, 1, 2, 3, 4, 5].map(i => w * i / 5) });
+  lineChart($('line'), { h: 210, color: '#118AB2' }); barChart($('bars'), { h: 210 }); });
+</script>
+</body>
+</html>

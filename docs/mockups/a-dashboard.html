@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Accountable mockup A: dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100vh}
+aside{padding:28px 12px 28px 24px;}
+nav{display:grid;gap:4px;margin:36px 0 0 -12px}
+nav a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;font-size:15px;color:var(--quiet)}
+nav a[aria-current]{background:#fff;color:var(--ink);font-weight:600}
+main{padding:28px 32px 40px 20px;min-width:0}
+.panel{background:#fff;border-radius:18px;padding:22px 24px}
+.hello{display:grid;grid-template-columns:1fr 430px;height:152px;margin-bottom:20px;align-items:center}
+.hello p{font:400 44px/1.08 "Instrument Serif",serif;letter-spacing:-.01em;max-width:15em}
+.hello div{height:152px;border-radius:18px;background:url(../../assets/accountable.jpg) 60% 34%/125%}
+.stack{min-width:0}
+.task .num{margin-left:3px}
+.cols{display:grid;grid-template-columns:390px minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:grid;gap:20px}
+.head{display:flex;justify-content:space-between;align-items:baseline}
+h3{font-size:14px;font-weight:600;margin:20px 0 4px}
+.task{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:9px 0;align-items:center}
+.task b{font-weight:600;display:block}
+.task button{background:var(--page);padding:8px 14px;border-radius:9px}
+.task .num{font-size:13px}
+.figs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px}
+.figs dt{color:var(--quiet);margin-bottom:4px}.figs dd{margin:0;font-size:22px;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.chart{margin-top:14px}
+.funnel{display:grid;gap:22px;margin-top:16px}
+.funnel div{display:grid;grid-template-columns:1fr auto;font-size:14px}
+.funnel i{grid-column:1/-1;height:16px;border-radius:5px;margin-top:3px}
+.act{columns:2;column-gap:56px;margin-top:8px}.act li{break-inside:avoid;display:grid;grid-template-columns:18px 1fr auto;gap:12px;padding:8px 0}
+.act svg{margin-top:2px;color:var(--quiet)}
+</style>
+</head>
+<body>
+<aside><a class="brand" href="a-dashboard.html" id="brand"></a><nav id="nav" aria-label="Main"></nav></aside>
+<main>
+  <h1 style="position:absolute;clip-path:inset(50%)">Dashboard</h1>
+  <header class="hello"><p id="hello"></p><div role="img" aria-label="Sunrise over the river, from the Accountable illustration"></div></header>
+  <div class="cols">
+    <div class="stack">
+      <section class="panel"><h2>Follow-ups</h2><div id="tasks"></div></section>
+    </div>
+    <div class="stack">
+      <section class="panel"><dl class="figs" id="figs"></dl></section>
+      <section class="panel"><div class="head"><h2>Revenue won per month</h2><span class="quiet">Last 12 months</span></div><div class="chart" id="line"></div></section>
+      <div class="pair">
+        <section class="panel"><h2>Deals won per month</h2><div class="chart" id="bars"></div></section>
+        <section class="panel"><h2>Value reaching each stage</h2><div class="funnel" id="funnel"></div></section>
+      </div>
+    </div>
+    <section class="panel" style="grid-column:1/-1"><h2>Recent activity</h2><ul class="act" id="act"></ul></section>
+  </div>
+</main>
+<script src="shared/mock.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('brand').innerHTML = sails('#073B4C', '#06D6A0') + 'Accountable';
+$('nav').innerHTML = nav('a', 'dashboard');
+$('hello').innerHTML = 'Good morning. Three <span style="white-space:nowrap">follow-ups</span> are overdue and one is due today.';
+const task = f => `<div class="task"><div><b>${f.text}</b><span class="quiet">${f.about}, ${f.org}</span><br><span class="${f.overdue ? 'late' : 'quiet'}">${f.overdue ? 'Was due' : 'Due'} ${num(day(f.date))}</span></div><button aria-label="Mark done: ${f.text}">Done</button></div>`;
+const group = (title, list) => `<h3>${title}</h3>${list.map(task).join('')}`;
+$('tasks').innerHTML = group(`<span class="badge">${OVERDUE.length} overdue</span>`, OVERDUE)
+  + group('Today', FOLLOWUPS.filter(f => f.date === TODAY)) + group('Coming up', FOLLOWUPS.filter(f => f.date > TODAY));
+$('figs').innerHTML = [['Open pipeline', usd(value(OPEN))], ['Expected revenue', usd(expected(OPEN))], ['Revenue won this month', usd(THIS_MONTH.revenue)], ['Deals won this month', num(THIS_MONTH.count)]]
+  .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+$('funnel').innerHTML = FUNNEL.map(f => `<div><span>${f.name}</span>${usd(f.value)}<i style="background:${f.color};width:${f.value / FUNNEL[0].value * 100}%"></i></div>`).join('');
+$('act').innerHTML = ACTIVITY.map(a => `<li>${icon(a.kind)}<span>${a.text}<br><span class="quiet">${a.about}</span></span><span class="quiet">${a.when}</span></li>`).join('');
+draw(() => { lineChart($('line'), { h: 302 }); barChart($('bars'), { h: 308 }); });
+</script>
+</body>
+</html>

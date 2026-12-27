@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Accountable mockup B: pipeline</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+aside{background:var(--ink);color:#fff;padding:24px 14px;}
+.brand{padding:0 10px}
+nav{display:grid;gap:2px;margin-top:32px}
+nav a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;color:var(--mist)}
+nav a[aria-current]{background:var(--green);color:var(--ink);font-weight:600}
+main{padding:22px 24px 32px;min-width:0}
+.panel{background:#fff;border-radius:12px;padding:20px 22px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top dl{display:flex;gap:28px;margin:0 28px 0 auto}.top dl div{display:flex;gap:10px;align-items:baseline}.top dd{margin:0;font-size:18px;font-weight:600}.top dt{color:var(--quiet)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(176px,1fr));gap:8px;overflow-x:auto;padding-bottom:12px;align-items:start}
+.col header{border-radius:12px;padding:12px 12px 13px;margin-bottom:8px}
+.name{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700}
+.name button{width:28px;height:28px;border-radius:7px;background:#ffffffd9;font-size:17px;line-height:1}
+.col header .num{font-size:17px;font-weight:700}.col header .cur{color:inherit}
+.exp{display:block}.col header .exp .num{font-size:13px;font-weight:600}
+.card{background:#fff;border-radius:10px;padding:10px 12px 11px;margin-bottom:6px;cursor:grab}
+.card b{font-weight:600;display:block;line-height:1.3}
+.line{display:flex;justify-content:space-between;align-items:baseline;margin-top:5px;font-size:13px}
+.line .num:first-child{font-weight:600;font-size:14px}
+.meter{height:6px;border-radius:3px;background:#E4EBED;margin-top:9px;overflow:hidden}.meter i{display:block;height:100%}
+.card.is-late{background:#FDE6EB}
+.done{padding:9px 12px}
+</style>
+</head>
+<body>
+<aside><a class="brand" href="b-dashboard.html" id="brand"></a><nav id="nav" aria-label="Main"></nav></aside>
+<main>
+  <header class="top"><h1>Pipeline</h1><dl id="sum"></dl><button class="primary">Add deal</button></header>
+  <div class="board" id="board"></div>
+</main>
+<script src="shared/mock.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('brand').innerHTML = sails('#FFFFFF', '#06D6A0') + 'Accountable';
+$('nav').innerHTML = nav('b', 'pipeline');
+$('sum').innerHTML = `<div><dt>Open value</dt><dd>${usd(value(OPEN))}</dd></div><div><dt>Expected revenue</dt><dd>${usd(expected(OPEN))}</dd></div>`;
+const closed = s => ['won', 'lost'].includes(s.id);
+const card = (d, s) => `<article class="card ${d.late ? 'is-late' : ''} ${closed(s) ? 'done' : ''}" tabindex="0"><b>${d.name}</b><span class="quiet">${d.org}</span><div class="line">${usd(d.value)}<span>${num(d.prob + '%')}</span></div><div class="line"><span class="${d.late ? 'late' : 'quiet'}">${d.late ? 'Late, was due ' : closed(s) ? 'Closed ' : 'Closes '}${day(d.close)}</span></div>${closed(s) ? '' : `<div class="meter"><i style="width:${d.prob}%;background:${s.color}"></i></div>`}</article>`;
+// White text on the two darker stages, Midnight on the rest. The darker fills are deepened so the text is readable.
+const head = { new: ['#0D7295', '#fff'], won: ['#04745A', '#fff'] };
+$('board').innerHTML = STAGES.map(s => { const l = inStage(s.id), [bg, fg] = head[s.id] ?? [s.color, '#073B4C'];
+  return `<section class="col"><header style="background:${bg};color:${fg}"><div class="name"><span>${s.name} <span style="font-weight:500">${l.length}</span></span><button aria-label="Add a deal at ${s.name}">+</button></div>${usd(value(l))}<span class="exp">Expected ${usd(expected(l))}</span></header>${l.map(d => card(d, s)).join('')}</section>`; }).join('');
+</script>
+</body>
+</html>

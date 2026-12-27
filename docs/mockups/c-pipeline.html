@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Accountable mockup C: pipeline</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{display:grid;grid-template-columns:104px minmax(0,1fr);min-height:100vh}
+aside{padding:24px 0;;background:#fff;text-align:center}
+.brand{justify-content:center}
+nav{display:grid;gap:6px;margin-top:28px;padding:0 8px}
+nav a{display:grid;justify-items:center;gap:4px;padding:10px 0;border-radius:14px;font-size:13px;color:var(--quiet)}
+nav a[aria-current]{background:var(--ink);color:#fff;font-weight:600}
+main{padding:28px 32px 40px;min-width:0}
+.lead{display:flex;gap:44px;align-items:center;margin-bottom:20px}
+.lead h1{margin-right:auto;font-size:32px}.lead dl{display:flex;gap:40px}.lead dt{color:var(--quiet)}.lead dd{margin:0;font-size:22px;font-weight:600}
+.scroll{overflow-x:auto}.inner{min-width:1090px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1.2fr)) repeat(2,minmax(0,1fr))}
+.cols>*{padding:0 6px}
+#river{margin:0 0 14px}
+.name{display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:600}
+.name button{background:#fff;width:32px;height:32px;border-radius:16px;font-size:18px;line-height:1}
+.col header{padding:0 6px 14px}.col header .num{font-size:15px;font-weight:600}.col header .exp .num{font-size:13px;font-weight:400}
+.card{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:grab}
+.card b{display:block;font-weight:600;line-height:1.3}
+.card .v{display:block;margin:8px 0 5px;font-size:15px;font-weight:600}
+.card.large{padding:18px 14px 18px}.card.large b{font-size:17px}.card.large .v{font-size:21px;margin:18px 0 6px}
+.meta{align-items:center;display:flex;justify-content:space-between;font-size:13px}
+.meta .badge{margin-right:5px}
+.small{padding:9px 6px;border-radius:0;background:none;margin:0}.small b{font-weight:500}.small .v{font-size:13px;margin:1px 0 0;font-weight:400}
+</style>
+</head>
+<body>
+<aside><a class="brand" href="c-dashboard.html" id="brand" aria-label="Accountable"></a><nav id="nav" aria-label="Main"></nav></aside>
+<main>
+  <header class="lead"><h1>Pipeline</h1><dl id="sum"></dl><button class="primary">Add deal</button></header>
+  <div class="scroll"><div class="inner"><h2 style="margin-bottom:10px">Value reaching each stage</h2><div id="river"></div><div class="cols" id="board"></div></div></div>
+</main>
+<script src="shared/mock.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('brand').innerHTML = sails('#073B4C', '#06D6A0');
+$('nav').innerHTML = nav('c', 'pipeline');
+$('sum').innerHTML = `<div><dt>Open value</dt><dd>${usd(value(OPEN))}</dd></div><div><dt>Expected revenue</dt><dd>${usd(expected(OPEN))}</dd></div>`;
+const LARGE = 70000; // deals at or above this get a bigger card
+const open = d => `<article class="card ${d.value >= LARGE ? 'large' : ''}" tabindex="0"><b>${d.name}</b><span class="quiet">${d.org}</span><span class="v">${usd(d.value)}</span><div class="meta"><span class="${d.late ? 'late' : 'quiet'}">${d.late ? '<span class="badge">Late</span> ' : ''}${num(day(d.close))}</span>${num(d.prob + '%')}</div></article>`;
+const closed = d => `<article class="card small" tabindex="0"><b>${d.name}</b><span class="quiet">${d.org}</span><span class="v">${usd(d.value)}</span><div class="meta quiet">${num(day(d.close))}${num(d.prob + '%')}</div></article>`;
+$('board').innerHTML = STAGES.map(s => { const l = inStage(s.id), done = ['won', 'lost'].includes(s.id);
+  return `<section class="col"><header><div class="name"><span>${s.name} <span class="quiet" style="font-weight:400">${l.length}</span></span><button aria-label="Add a deal at ${s.name}">+</button></div>${usd(value(l))}<div class="exp quiet">Expected ${usd(expected(l))}</div></header>${l.map(done ? closed : open).join('')}</section>`; }).join('');
+draw(() => { const box = $('board').getBoundingClientRect().left, c = [...$('board').children].map(e => e.getBoundingClientRect());
+  river($('river'), { h: 130, edges: [...c.slice(0, 5).map(r => r.left - box), c[4].right - box] }); });
+</script>
+</body>
+</html>

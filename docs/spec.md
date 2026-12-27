@@ -20,7 +20,7 @@ Things that were unclear, risky or in tension, each with the decision made. All 
 12. **Seed data and dates.** Sample dates are relative to today, so the data differs a little on each reset. Tests can't depend on the live seed. *Decision:* tests use their own fixed fixtures in a separate database. A separate check covers the seed (counts, a late deal exists, a follow-up is overdue).
 13. **Versions.** The stack says Python 3.12, but 3.14 is installed here. *Decision:* pin `requires-python = ">=3.12,<3.13"` and let `uv` fetch 3.12. Node 26 is installed and fine.
 14. **Windows.** The one-command promise needs cross-platform scripts. *Decision:* use `concurrently` for `npm run dev`, no shell-specific syntax in npm scripts, and `uv run` for everything Python.
-15. **Pipeline width.** Six columns on a laptop is tight. *Decision:* columns shrink to a minimum width and the board scrolls sideways if needed. Won and Lost stay visible, in a quieter style.
+15. **Pipeline width.** Six columns on a laptop is tight. *Decision:* columns shrink to a minimum width and the board scrolls sideways if needed. Won and Lost stay visible, in a quieter style (shorter cards).
 16. **Search and sort run in the browser.** *Decision:* we load whole lists, which is fine for demo data (hundreds of rows). It would need to move to the server for real volumes, which is a later change.
 
 ## Overview
@@ -85,7 +85,7 @@ Library choices (popular and well supported, per the stack):
 | Server data, caching, optimistic updates | TanStack Query |
 | Data tables (sort, search) | TanStack Table |
 | Drag and drop | dnd-kit (sortable, multiple containers) |
-| Charts | Recharts (line, bar, funnel-style bars) |
+| Charts | Recharts (line, bar). The river is a small SVG component of our own, since chart libraries don't offer that shape. |
 | Forms and validation | React Hook Form + Zod |
 | Styling | Tailwind CSS, with the brand tokens as its theme |
 | Backend validation | Pydantic (comes with FastAPI) |
@@ -154,14 +154,16 @@ All under `/api`, JSON in and out. Errors use normal HTTP codes with a short mes
 
 ## Screens
 
-Layout: a fixed left sidebar (logo, five sections) and a content area on the `#F0F4F5` page background with white rounded panels and no outlines. Designed for laptop and desktop widths (1280 px and up, usable at 1024).
+The chosen design is mocked up in `docs/mockups/`: `final-dashboard.html` and `final-pipeline.html`, with screenshots beside them. Follow them for layout and style. The other mockups there are the options it was picked from. Three things were decided after the mockups and aren't in them: more won deals in the sample data, Won and Lost limited to the last 90 days, and the darker Raspberry badges. Where they differ, this spec wins.
+
+Layout: a slim, white, fixed left sidebar (logo mark, then five sections, each an icon with its label underneath) and a content area on the `#F0F4F5` page background with white rounded panels and no outlines. Designed for laptop and desktop widths (1280 px and up, usable at 1024).
 
 **Dashboard** (`/`)
 
-- A row of KPI tiles: open pipeline, expected revenue, revenue won this month, deals won this month.
-- Line chart: revenue won per month, last 12 months.
-- Bar chart: deals won per month, last 12 months.
-- Pipeline visual: a funnel made of horizontal bars, one per stage, widths by cumulative value, in the stage colors.
+- Key figures sit beside what they describe, with no separate row of tiles: open pipeline and expected revenue at the top of the page, revenue won and deals won this month above their charts.
+- Pipeline visual, the main feature, across the full width: a "river" that flows left to right from New to Won in the stage colors. Its height at each stage is the cumulative value, with the stage name, value and deal count underneath.
+- Below it, side by side: a line chart of revenue won per month and a bar chart of deals won per month, last 12 months.
+- Then follow-ups and recent activity, side by side.
 - Follow-ups panel: overdue ones marked with Raspberry, each with a "Done" button that updates the list and the count straight away.
 - Recent activity panel: 10 latest entries with type icon, text, who it's about and relative time.
 
@@ -169,6 +171,7 @@ Layout: a fixed left sidebar (logo, five sections) and a content area on the `#F
 
 - A table with a search box, sortable column headings (click to sort, click again to reverse), an "Add" button, and edit and delete on each row. Add and edit open in a side panel or modal form.
 - Contacts also have a status filter (All, Lead, Qualified, Customer) and a status badge.
+- Deals also have a stage filter (All, then each stage), which the board's "See all" links use.
 - Deals show stage, value, probability and close date. Late deals have the close date in Raspberry with a "Late" badge.
 - Clicking a row opens the detail page.
 - Delete opens a confirm dialog that says what goes with it, using the delete-impact counts: "This also deletes 4 contacts, 6 deals and 23 activities."
@@ -181,11 +184,12 @@ Layout: a fixed left sidebar (logo, five sections) and a content area on the `#F
 
 **Pipeline** (`/pipeline`)
 
-- One column per stage: New, Qualified, Proposal, Negotiation, Won, Lost. Column header shows the stage name, deal count, total value and expected revenue. A "+" in each header adds a deal at that stage.
+- One column per stage: New, Qualified, Proposal, Negotiation, Won, Lost. The column header is a solid block in the stage color and shows the stage name, deal count, total value and expected revenue. A "+" in each header adds a deal at that stage.
 - A board summary at the top: total open value and total expected revenue, left out of Won and Lost.
-- A card shows deal name, organization, value, probability and close date. Late cards have a Raspberry mark. Drag by the whole card. Keyboard dragging works through dnd-kit.
+- A card shows deal name, organization, value, probability and close date. Open deals also have a small bar for their probability, in the stage color. Late cards have a pale Raspberry background and say "Late, was due Dec 15". Drag by the whole card. Keyboard dragging works through dnd-kit.
 - Dropping anywhere in a column, including higher or lower in its own column, keeps it there. The totals change on drop, before the server answers. On failure the card snaps back and a message appears.
-- Columns shrink to a minimum width, then the board scrolls sideways. Won and Lost stay visible, in a quieter style.
+- Columns shrink to a minimum width, then the board scrolls sideways. Won and Lost stay visible, with shorter cards and no probability bar.
+- Won and Lost show only deals with a close date in the last 90 days or later, so they don't grow forever. Their count and totals cover the same deals, and the header says "Last 90 days". A "See all" link at the bottom opens the Deals table filtered to that stage (`/deals?stage=won`). Older deals are hidden from the board only: the dashboard and the Deals table still include them. A drop is saved as a position in the full column, so hidden deals keep their order.
 
 Money: tables and cards show `$48,000 USD`. Chart axes use `$48k`, with "USD" in the axis title.
 
@@ -196,6 +200,7 @@ Shared behaviours: empty states with a short line and an Add button; loading pla
 - **Fonts:** Instrument Sans for headings and body. JetBrains Mono for money, counts and dates in tables and tiles. Instrument Serif only for a short accent line, such as the dashboard welcome.
 - **Ink:** Midnight `#073B4C` on light surfaces. Page `#F0F4F5`, panels white, rounded, no outline, soft shadow at most.
 - **Stage colors:** the brand gives three colors for things side by side, then Cerulean and Raspberry. Six stages need more than that. *Call:* New = Cerulean `#118AB2`, Qualified = Marigold `#FFC145`, Proposal = Coral `#F78C6B`, Negotiation = Sea Green `#06D6A0`, Won = a deeper Sea Green, Lost = Sea Mist grey `#CDD8DB`. Raspberry is kept for "late" and "overdue", so it always means attention.
+- **Late and Overdue badges and text** use a darker Raspberry, `#C01F48`, with white text on badges. It has a contrast ratio of about 6:1, where the brand Raspberry has 3.6:1.
 - **Primary actions** use Sea Green with Midnight text. Delete uses Raspberry with white text.
 - **Small text:** Sea Green and Marigold are darkened for text on white (the check is a contrast ratio of at least 4.5:1). The bright versions are for fills, bars and chart marks only.
 - Avoid single-edge borders on panels and top-of-page lines. Avoid gradient fills.
@@ -208,7 +213,7 @@ Created on first start when the database is new, and by `npm run seed` (which wi
 
 - 10 organizations across at least 6 industries.
 - 24 contacts: about 8 leads, 8 qualified, 8 customers, spread over the organizations (every organization has at least 1).
-- 30 deals: all six stages used. About 8 Won over the last 12 months (several months with none, some with two or three, so the charts have shape), 4 Lost, and 18 open across New to Negotiation with close dates over the next 3 months. At least 3 open deals are late. Values range from $2,000 to $150,000.
+- 42 deals: all six stages used. About 20 Won over the last 12 months (most months with one to three, one or two with none, so the charts have shape without dropping to zero all the time), 4 Lost, and 18 open across New to Negotiation with close dates over the next 3 months. At least 3 open deals are late. Values range from $2,000 to $150,000.
 - About 60 activities: notes, calls and emails over the last 3 months, a stage-change entry for some deals, at least 6 follow-ups due in the next 2 weeks and at least 3 overdue, a few already done.
 - Names and companies are made up. No real people or real company names.
 
@@ -218,8 +223,8 @@ Per the stack: `npm run dev` (backend and frontend together), `npm test`, `npm r
 
 ## Testing
 
-- **Backend (pytest):** rules (probabilities, late, expected revenue); move service (ordering inside and across columns, probability reset, stage log entry, close date on Won and Lost); cascades and `contact_id` set null; delete impact counts; status-change logging; dashboard figures against a small fixed fixture; seed shape checks; API tests with FastAPI's test client for each endpoint including errors.
-- **Frontend (Vitest):** rules and money formatting; table search and sort; board totals after a move; timeline ordering; forms validation.
+- **Backend (pytest):** rules (probabilities, late, expected revenue, the 90-day limit on Won and Lost); move service (ordering inside and across columns, probability reset, stage log entry, close date on Won and Lost); cascades and `contact_id` set null; delete impact counts; status-change logging; dashboard figures against a small fixed fixture; seed shape checks; API tests with FastAPI's test client for each endpoint including errors.
+- **Frontend (Vitest):** rules and money formatting; table search and sort; board totals after a move, and a drop into a column with hidden older deals; timeline ordering; forms validation.
 - **End to end (Playwright, installed Chrome):** one flow per success criterion, 1 to 7. Add, edit, search, sort and delete in each table, with the data still there after a reload. Drag a card to another column and within a column, reload, and check order, stage, probability and totals. Log an activity and a follow-up and see them in the timeline and on the dashboard. Mark a deal Won and see the dashboard change. Every test also fails on any browser console error.
 - Criterion 8 and 9 are the manual walkthrough: after the tests pass, use the app in a real browser, check each screen by eye against the brand, and look at the console.
 

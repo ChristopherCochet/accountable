@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Accountable mockup B: dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+aside{background:var(--ink);color:#fff;padding:24px 14px;}
+.brand{padding:0 10px}
+nav{display:grid;gap:2px;margin-top:32px}
+nav a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;color:var(--mist)}
+nav a[aria-current]{background:var(--green);color:var(--ink);font-weight:600}
+main{padding:22px 24px 32px;min-width:0}
+.panel{background:#fff;border-radius:12px;padding:20px 22px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.hero{padding:26px 28px 18px}
+.figs{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:24px;align-items:end;margin-bottom:26px}
+.figs dt{color:var(--quiet)}.figs dd{margin:0;font-size:24px;font-weight:600;line-height:1.25}
+.figs div:first-child dd{font-size:46px;line-height:1.1;letter-spacing:-.05em}.figs div:first-child .cur{font-size:.4em}
+.figs div:first-child dt{font-size:16px;color:var(--ink);font-weight:600}
+.key{font-weight:600;margin:0 0 6px}
+.row{display:grid;grid-template-columns:1fr 1.15fr 1.05fr;gap:16px;margin-top:16px}
+.funnel{margin-top:18px;display:grid;gap:4px}
+.funnel div{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px}
+.funnel i{display:block;height:68px;border-radius:6px;margin:0 auto}
+.funnel .num{font-size:13px}
+.table{width:100%;border-collapse:collapse;margin-top:10px}
+.table td{padding:7px 0;vertical-align:top}.table td+td{padding-left:12px}
+.table button{background:var(--page);padding:6px 11px;border-radius:7px}
+.act{margin-top:10px}.act li{padding:6.500px 0;display:grid;grid-template-columns:18px 1fr;gap:10px}
+.act svg{color:var(--quiet);margin-top:2px}
+.head{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<aside><a class="brand" href="b-dashboard.html" id="brand"></a><nav id="nav" aria-label="Main"></nav></aside>
+<main>
+  <header class="top"><h1>Dashboard</h1><span class="quiet">Thursday, December 17</span></header>
+  <section class="panel hero">
+    <dl class="figs" id="figs"></dl>
+    <p class="key">Revenue won per month</p><div id="line"></div>
+    <p class="key" style="margin-top:14px">Deals won per month</p><div id="bars"></div>
+  </section>
+  <div class="row">
+    <section class="panel"><h2>Value reaching each stage</h2><div class="funnel" id="funnel"></div></section>
+    <section class="panel"><div class="head"><h2>Follow-ups</h2><span class="badge" id="over"></span></div><table class="table" id="tasks"></table></section>
+    <section class="panel"><h2>Recent activity</h2><ul class="act" id="act"></ul></section>
+  </div>
+</main>
+<script src="shared/mock.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('brand').innerHTML = sails('#FFFFFF', '#06D6A0') + 'Accountable';
+$('nav').innerHTML = nav('b', 'dashboard');
+$('figs').innerHTML = [['Revenue won this month', usd(THIS_MONTH.revenue)], ['Open pipeline', usd(value(OPEN))], ['Expected revenue', usd(expected(OPEN))], ['Deals won this month', num(THIS_MONTH.count)]]
+  .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+$('funnel').innerHTML = FUNNEL.map(f => `<div><span>${f.name}<br><span class="num quiet">${plural(f.count, 'deal')}</span></span><span><i style="background:${f.color};width:${f.value / FUNNEL[0].value * 100}%"></i><span style="display:block;text-align:center;margin:2px 0 6px">${usd(f.value)}</span></span></div>`).join('');
+$('over').textContent = `${OVERDUE.length} overdue`;
+$('tasks').innerHTML = FOLLOWUPS.map(f => `<tr><td class="${f.overdue ? 'late' : 'quiet'}">${num(day(f.date))}</td><td><b style="font-weight:600">${f.text}</b><br><span class="quiet">${f.about}</span></td><td><button aria-label="Mark done: ${f.text}">Done</button></td></tr>`).join('');
+$('act').innerHTML = ACTIVITY.map(a => `<li>${icon(a.kind)}<span>${a.text}<br><span class="quiet">${a.about}, ${a.when.toLowerCase()}</span></span></li>`).join('');
+draw(() => { lineChart($('line'), { h: 250, fill: '#D9F7EE', months: false }); barChart($('bars'), { h: 104, left: 52, right: 16, barW: 44, color: '#FFC145' }); });
+</script>
+</body>
+</html>
