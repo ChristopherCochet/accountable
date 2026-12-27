@@ -13,14 +13,14 @@
   - Organization pages show a combined activity timeline.
   - Sample data dates are relative to today.
   - Done means automated tests pass and the owner's browser click-through confirms it.
+- Requirements and design written in `docs/spec.md`, with 16 concerns listed at the top, each with a proposed call.
 
 ## Next
 
-- Plan the build: data model, API, screens, order of work.
-- Check `docs/TECH_STACK.md` fits the plan.
-- Build the sample data and reset command.
+- Review the concerns in `docs/spec.md` and change any call you disagree with.
+- Start the build, step 1 of the build order in the spec (project skeleton).
 
 ## Open
 
-- Exact sample data volumes (left to the planner).
+- Exact sample data volumes are proposed in the spec and can be tuned.
 - Sign-in, several users and a record of who did what are for a later intent.
