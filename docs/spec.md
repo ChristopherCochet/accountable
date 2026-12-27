@@ -147,7 +147,7 @@ All under `/api`, JSON in and out. Errors use normal HTTP codes with a short mes
 
 `GET /dashboard` returns:
 
-- **KPIs:** open pipeline value, expected revenue, deals won (this month and year to date), revenue won (the same), number of open deals, overdue follow-ups count.
+- **KPIs:** open pipeline value, expected revenue, deals won this month, revenue won this month, overdue follow-ups count.
 - **Won by month:** the last 12 months, each with deals won and revenue won. Months with none show zero.
 - **Funnel:** per open stage plus won, the cumulative value and deal count (see decision 3).
 - **Follow-ups:** not-done follow-ups, overdue first, then soonest, each with the contact or deal it belongs to.
@@ -155,7 +155,7 @@ All under `/api`, JSON in and out. Errors use normal HTTP codes with a short mes
 
 ## Screens
 
-The chosen design is mocked up in `docs/mockups/`: `final-dashboard.html` and `final-pipeline.html`, with screenshots beside them. Follow them for layout and style. The other mockups there are the options it was picked from. Three things were decided after the mockups and aren't in them: more won deals in the sample data, Won and Lost limited to the last 90 days, and the darker Raspberry badges. Where they differ, this spec wins.
+The chosen design is mocked up in `docs/mockups/`: `final-dashboard.html` and `final-pipeline.html`, with screenshots beside them. Follow them for layout and style. The other mockups there are the options it was picked from. Four things were decided after the mockups and aren't in them: more won deals in the sample data, Won and Lost limited to the last 90 days, the darker Raspberry badges, and the overdue count on the follow-ups panel. Where they differ, this spec wins.
 
 Layout: a slim, white, fixed left sidebar (logo mark, then five sections, each an icon with its label underneath) and a content area on the `#F0F4F5` page background with white rounded panels and no outlines. Designed for laptop and desktop widths (1280 px and up, usable at 1024).
 
@@ -165,7 +165,7 @@ Layout: a slim, white, fixed left sidebar (logo mark, then five sections, each a
 - Pipeline visual, the main feature, across the full width: a "river" that flows left to right from New to Won in the stage colors. Its height at each stage is the cumulative value, with the stage name, value and deal count underneath.
 - Below it, side by side: a line chart of revenue won per month and a bar chart of deals won per month, last 12 months.
 - Then follow-ups and recent activity, side by side.
-- Follow-ups panel: overdue ones marked with Raspberry, each with a "Done" button that updates the list and the count straight away.
+- Follow-ups panel: the heading shows how many are overdue. Overdue ones are marked with Raspberry, and each has a "Done" button that updates the list and the count straight away.
 - Recent activity panel: 10 latest entries with type icon, text, who it's about and relative time.
 
 **Organizations, Contacts, Deals** (`/organizations`, `/contacts`, `/deals`)
@@ -198,7 +198,7 @@ Shared behaviours: empty states with a short line and an Add button; loading pla
 
 ## Look and feel (from the brand skill)
 
-- **Fonts:** Instrument Sans for headings and body. JetBrains Mono for money, counts and dates in tables and tiles. Instrument Serif only for a short accent line, such as the dashboard welcome.
+- **Fonts:** Instrument Sans for headings and body. JetBrains Mono for money, counts and dates in tables and key figures. Instrument Serif only for a short accent line, such as the dashboard welcome.
 - **Ink:** Midnight `#073B4C` on light surfaces. Page `#F0F4F5`, panels white, rounded, no outline, soft shadow at most.
 - **Stage colors:** the brand gives three colors for things side by side, then Cerulean and Raspberry. Six stages need more than that. *Call:* New = Cerulean `#118AB2`, Qualified = Marigold `#FFC145`, Proposal = Coral `#F78C6B`, Negotiation = Sea Green `#06D6A0`, Won = a deeper Sea Green, Lost = Sea Mist grey `#CDD8DB`. Raspberry is kept for "late" and "overdue", so it always means attention.
 - **Late and Overdue badges and text** use a darker Raspberry, `#C01F48`, with white text on badges. It has a contrast ratio of about 6:1, where the brand Raspberry has 3.6:1.
@@ -226,8 +226,8 @@ Per the stack: `npm run dev` (backend and frontend together), `npm test`, `npm r
 
 ## Testing
 
-- **Backend (pytest):** rules (probabilities, late, expected revenue, the 90-day limit on Won and Lost); move service (ordering inside and across columns, probability reset, stage log entry, close date on Won and Lost); cascades and `contact_id` set null; delete impact counts; status-change logging; dashboard figures against a small fixed fixture; seed shape checks; API tests with FastAPI's test client for each endpoint including errors.
-- **Frontend (Vitest):** rules and money formatting; table search and sort; board totals after a move, and a drop into a column with hidden older deals; timeline ordering; forms validation.
+- **Backend (pytest):** rules (probabilities, late, expected revenue); move service (ordering inside and across columns, probability reset, stage log entry, close date on Won and Lost); cascades and `contact_id` set null; delete impact counts; status-change logging; dashboard figures against a small fixed fixture; seed shape checks; API tests with FastAPI's test client for each endpoint including errors.
+- **Frontend (Vitest):** rules and money formatting; table search and sort; board totals after a move, the 90-day limit on Won and Lost, and a drop into a column with hidden older deals; timeline ordering; forms validation.
 - **End to end (Playwright, installed Chrome):** one flow per success criterion, 1 to 7. Add, edit, search, sort and delete in each table, with the data still there after a reload. Drag a card to another column and within a column, reload, and check order, stage, probability and totals. Log an activity and a follow-up and see them in the timeline and on the dashboard. Mark a deal Won and see the dashboard change. Every test also fails on any browser console error.
 - Criterion 8 and 9 are the manual walkthrough: after the tests pass, use the app in a real browser, check each screen by eye against the brand, and look at the console.
 
@@ -296,7 +296,7 @@ Each step ends with the "Before a build step is done" checks above.
 5. **Deals** with stage rules, late marking and the deal detail page.
 6. **Activities and timelines:** logging, follow-ups, system entries, all three timelines.
 7. **Pipeline:** board, drag and drop, move endpoint, instant totals, add in column.
-8. **Dashboard:** endpoint, tiles, charts, panels.
+8. **Dashboard:** endpoint, key figures, river, charts, panels.
 9. **Polish and checks:** empty and loading states, brand review of every screen, the parity test between board and dashboard totals, the full end-to-end suite, the manual walkthrough.
 
 ## Out of scope

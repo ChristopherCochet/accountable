@@ -64,22 +64,155 @@ The number in the last column is the phase that first creates the file. Later ph
 
 Nine phases, matching the build order in the spec. Each one leaves the app working, and the next starts only when the phase meets the "Before a build step is done" checks in the spec.
 
-| Phase | What gets built | Done when |
+Under each phase are the requirements it meets. **C1 to C9** are the success criteria in the intent, and **D1 to D16** are the numbered decisions in the spec. "(part)" means a later phase finishes it.
+
+### Phase 1. Skeleton
+
+**Builds:** Both apps, all four commands (`seed` is filled in by phase 2), sidebar, brand colors and fonts, one test of each kind. Also a short throwaway trial of dragging cards between columns, to settle the library early.
+
+**Done when:** `npm run dev` shows the branded frame with data from a health check. `npm test` and `npm run check` pass.
+
+**Requirements met:**
+
+- C1 (part): one command starts the app and it opens in a browser
+- C7 (part): brand frame, colors and fonts
+- C9 (part): the automated test run exists
+- D1: fonts ship with the app, so they work offline
+- D13: Python pinned to 3.12
+- D14: the commands work on Mac, Linux and Windows
+
+### Phase 2. Data layer
+
+**Builds:** All four tables, rules, repositories, sample data, `npm run seed`
+
+**Done when:** A new database fills itself. Data survives a restart. `npm run seed` resets it.
+
+**Requirements met:**
+
+- C1 (part): sample data is there on first start
+- C2 (part): changes are kept after a restart, and the reset command works
+- Intent, sample data: realistic records, dated relative to today
+- D5: the usual probability for each stage
+- D12: tests use their own data and database
+
+### Phase 3. Organizations
+
+**Builds:** API, table, form, delete dialog, detail page. Builds the shared parts that contacts and deals reuse.
+
+**Done when:** You can add, find, sort, edit and delete an organization, and it's still there after a reload.
+
+**Requirements met:**
+
+- C2 (part): add, search, sort, edit and delete organizations. Deleting asks first and lists what goes with it.
+- C3 (part): the organization page, without its linked records yet
+- D16: search and sort run in the browser
+
+### Phase 4. Contacts
+
+**Builds:** Same pattern, plus the status filter and a log entry when the status changes
+
+**Done when:** Filtering works, and a status change writes its entry.
+
+**Requirements met:**
+
+- C2 (part): the same actions for contacts. Deleting one keeps its deals.
+- C3 (part): filter by status, and links between contacts and organizations
+- C5 (part): a status change writes its entry (shown from phase 6)
+- D6: every contact belongs to an organization
+
+### Phase 5. Deals
+
+**Builds:** Same pattern, plus stage rules, late marking, main contact check, reopened deals and the stage filter
+
+**Done when:** Changing the stage in the form sets the probability, writes its entry and puts the deal at the top of its column.
+
+**Requirements met:**
+
+- C2 (part): the same actions for deals, so all three tables are covered
+- C3: every record page now shows its linked records
+- C4 (part): late deals stand out in the table
+- C5 (part): a stage change writes its entry (shown from phase 6)
+- D4: close date set on Won and Lost
+- D5: probability follows the stage, and is fixed on Won and Lost
+- D7: the main contact belongs to the same organization
+- D10: a deal whose stage changes without dragging goes to the top
+- D11: money shows its currency
+
+### Phase 6. Activities and timelines
+
+**Builds:** Log, edit and delete activities, follow-ups, all three timelines
+
+**Done when:** Logged activities and system entries show newest first on all three detail pages.
+
+**Requirements met:**
+
+- C5 (part): activities, follow-ups and stage changes show in timelines, newest first
+- Intent: log, edit and delete notes, calls and emails, with a follow-up date
+- D2: system entries for stage and status changes, which can't be edited
+- D8: what a contact's timeline includes
+
+### Phase 7. Pipeline
+
+**Builds:** Board, dragging, instant totals, add in a column, 90-day limit on Won and Lost
+
+**Done when:** A card dropped anywhere stays there after a reload, and a failed save puts it back.
+
+**Requirements met:**
+
+- C4: drag between and within columns, the order is kept, totals change at once, add a deal in a column, late cards stand out
+- D9 (part): the board totals follow the shared rules
+- D15: columns shrink, then the board scrolls sideways
+- Spec: Won and Lost show the last 90 days
+
+### Phase 8. Dashboard
+
+**Builds:** Endpoint, river, two charts, follow-ups, recent activity
+
+**Done when:** The figures match the data and change when a deal is won or a follow-up is done.
+
+**Requirements met:**
+
+- C1: the app opens on the dashboard, with sample data on every screen
+- C5: follow-ups show as upcoming or overdue until marked done
+- C6: the figures match the data and reflect a won deal or a new follow-up
+- C7 (part): line chart, bar chart and the pipeline river
+- D3: how the funnel counts each stage
+- D9: a test checks the board and dashboard totals agree
+- D11: short money figures on chart axes
+
+### Phase 9. Polish and sign-off
+
+**Builds:** Empty and loading states, keyboard and contrast check, full test run, walkthrough of every screen
+
+**Done when:** Every success criterion is checked off, and you've clicked through it and are happy.
+
+**Requirements met:**
+
+- C2: every table action survives a refresh and a restart, and reset brings back the sample data
+- C7: every screen follows the brand
+- C8: used end to end in a real browser, with no console errors
+- C9: the tests pass and you confirm it works and feels right
+- Intent, constraints: works with no internet
+
+### Where each success criterion is finished
+
+| Criterion | Worked on in phases | Finished in |
 | --- | --- | --- |
-| **1. Skeleton** | Both apps, all four commands (`seed` is filled in by phase 2), sidebar, brand colors and fonts, one test of each kind. Also a short throwaway trial of dragging cards between columns, to settle the library early. | `npm run dev` shows the branded frame with data from a health check. `npm test` and `npm run check` pass. |
-| **2. Data layer** | All four tables, rules, repositories, sample data, `npm run seed` | A new database fills itself. Data survives a restart. `npm run seed` resets it. |
-| **3. Organizations** | API, table, form, delete dialog, detail page. Builds the shared parts that contacts and deals reuse. | You can add, find, sort, edit and delete an organization, and it's still there after a reload. |
-| **4. Contacts** | Same pattern, plus the status filter and a log entry when the status changes | Filtering works, and a status change writes its entry. |
-| **5. Deals** | Same pattern, plus stage rules, late marking, main contact check, reopened deals and the stage filter | Changing the stage in the form sets the probability, writes its entry and puts the deal at the top of its column. |
-| **6. Activities and timelines** | Log, edit and delete activities, follow-ups, all three timelines | Logged activities and system entries show newest first on all three detail pages. |
-| **7. Pipeline** | Board, dragging, instant totals, add in a column, 90-day limit on Won and Lost | A card dropped anywhere stays there after a reload, and a failed save puts it back. |
-| **8. Dashboard** | Endpoint, river, two charts, follow-ups, recent activity | The figures match the data and change when a deal is won or a follow-up is done. |
-| **9. Polish and sign-off** | Empty and loading states, keyboard and contrast check, full test run, walkthrough of every screen | Every success criterion is checked off, and you've clicked through it and are happy. |
+| C1 Starts with one command, with sample data | 1, 2, 8 | 8 |
+| C2 Add, search, sort, edit, delete, reset | 2, 3, 4, 5, 9 | 9 |
+| C3 Status filter and linked records | 3, 4, 5 | 5 |
+| C4 Pipeline board | 5, 7 | 7 |
+| C5 Activities and follow-ups | 4, 5, 6, 8 | 8 |
+| C6 Dashboard figures | 8 | 8 |
+| C7 Looks right and follows the brand | 1, 8, 9 | 9 |
+| C8 Used end to end in a browser | 9 | 9 |
+| C9 Tests pass and you confirm it | 1, 9 | 9 |
 
 **Why this order**
 
 - The activity table and its queries come in phase 2, because phases 4 and 5 already write entries. Phase 6 adds the screens that show them.
 - Organizations come before contacts and deals, because both need one.
+- The organization page is built in phase 3 without its linked records. Phase 4 adds its contacts, phase 5 its deals and phase 6 its timeline, each with its checks in `organizations.spec.ts`.
 - The dashboard comes last because it adds up everything else.
 
 **Patterns used:** repository (queries in one place), service layer with one transaction per change, and optimistic update on the board (move first, undo if the save fails).
@@ -117,7 +250,7 @@ Decided on 2026-12-27. The spec has the details.
 | `test_health.py` | The backend starts and answers | 1 |
 | `test_rules.py` | Default probability per stage, open, late (yesterday, today, tomorrow), expected revenue, all from the shared cases | 2 |
 | `test_db.py` | The database refuses bad data: an activity on both or neither record, an unknown stage, a probability of 101. Data is still there after closing and reopening the file. | 2 |
-| `test_seed.py` | Right counts, all stages and statuses used, at least 3 late deals and 3 overdue follow-ups, no more than two months without a win, checked for several different "today" dates. Reset wipes earlier changes. | 2 |
+| `test_seed.py` | Right counts, all stages and statuses used, at least 3 late deals, 3 overdue follow-ups and 6 due in the next 2 weeks, no more than two months without a win, checked for several different "today" dates. Reset wipes earlier changes. | 2 |
 | `test_organizations.py` | Add, list, edit, delete. Duplicate name refused whatever the case (`409`). Website rules. Deleting removes its contacts, deals and activities. | 3 |
 | `test_delete_impact.py` | The counts shown before a delete match what is actually deleted | 3, then 4 and 5 |
 | `test_contacts.py` | Add, list, filter, edit, delete. A status change writes one entry, and saving without a change writes none. Deleting keeps the deals and clears their main contact. Moving organization clears it too. | 4 |
