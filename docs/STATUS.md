@@ -13,11 +13,11 @@
   - Organization pages show a combined activity timeline.
   - Sample data dates are relative to today.
   - Done means automated tests pass and the owner's browser click-through confirms it.
-- Requirements and design written in `docs/spec.md`, with 16 concerns listed at the top, each with a proposed call.
+- Requirements and design written in `docs/spec.md`, with 16 concerns listed at the top. The recommended call on each was accepted, and the design follows them.
+- Quality and validation section added to `docs/spec.md`: field rules, the quality bar, and the checks before a step or the MVP is done.
 
 ## Next
 
-- Review the concerns in `docs/spec.md` and change any call you disagree with.
 - Start the build, step 1 of the build order in the spec (project skeleton).
 
 ## Open
