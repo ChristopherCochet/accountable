@@ -17,11 +17,16 @@
 - Quality and validation section added to `docs/spec.md`: field rules, the quality bar, and the checks before a step or the MVP is done.
 - Three design mockups of the dashboard and pipeline in `docs/mockups/` (A Day sheet, B Chart room, C River), each as HTML with a screenshot beside it. Static, with made-up data.
 - Design direction chosen: C's dashboard with B's pipeline board, sharing C's sidebar. Mocked up as `final-dashboard` and `final-pipeline` in `docs/mockups/`, and `docs/spec.md` follows it.
+- Build plan written in `docs/plan.md`: files that change, nine phases, risks and proof (the tests).
 
 ## Decisions
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-27, build plan:** nine phases, as laid out in `docs/plan.md`.
+- **2026-12-27, install step:** a one-time `npm install`, then `npm run dev` is the one command.
+- **2026-12-27, Delete button:** the darker Raspberry, `#C01F48`, with white text.
+- **2026-12-27, reopened deals:** a deal moved out of Won or Lost keeps its close date, and the edit form opens so a new one can be picked.
 - **2026-12-27, status doc:** every decision worth keeping is recorded here when it's made.
 - **2026-12-27, sample data:** about 20 won deals (42 deals in all), so the monthly charts look less spiky.
 - **2026-12-27, Won and Lost columns:** the board shows only the last 90 days, with a link to the rest in the Deals table.
@@ -35,7 +40,7 @@ The main choices so far, newest first. Details are in `docs/spec.md`.
 
 ## Next
 
-- Start the build, step 1 of the build order in the spec (project skeleton).
+- Start the build with phase 1 of `docs/plan.md` (project skeleton).
 
 ## Open
 

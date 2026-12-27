@@ -116,6 +116,7 @@ Constraints in the database: one-of check on `activity.contact_id` / `deal_id`, 
 - Late deal: open and `close_date` is before today (the server's local date).
 - Stage defaults: new 10, qualified 25, proposal 50, negotiation 75, won 100, lost 0.
 - Moving a deal to a different stage sets its probability to the new stage's default and writes a `stage_change` activity: "Moved from Proposal to Negotiation". Moving to won or lost also sets `close_date` to today.
+- Moving a deal from won or lost back to an open stage keeps its `close_date`. The edit form then opens at the close date, because the old date would make the deal late the next day. Closing the form without saving is fine: the move stays.
 - Moving a deal within its stage only changes its order. It writes no entry.
 - A probability typed by hand is kept until the stage changes. It is not allowed on won or lost deals.
 - A deal whose stage changes without dragging (edit form), or that is newly added, goes to the top of its column.
@@ -201,7 +202,7 @@ Shared behaviours: empty states with a short line and an Add button; loading pla
 - **Ink:** Midnight `#073B4C` on light surfaces. Page `#F0F4F5`, panels white, rounded, no outline, soft shadow at most.
 - **Stage colors:** the brand gives three colors for things side by side, then Cerulean and Raspberry. Six stages need more than that. *Call:* New = Cerulean `#118AB2`, Qualified = Marigold `#FFC145`, Proposal = Coral `#F78C6B`, Negotiation = Sea Green `#06D6A0`, Won = a deeper Sea Green, Lost = Sea Mist grey `#CDD8DB`. Raspberry is kept for "late" and "overdue", so it always means attention.
 - **Late and Overdue badges and text** use a darker Raspberry, `#C01F48`, with white text on badges. It has a contrast ratio of about 6:1, where the brand Raspberry has 3.6:1.
-- **Primary actions** use Sea Green with Midnight text. Delete uses Raspberry with white text.
+- **Primary actions** use Sea Green with Midnight text. Delete uses the darker Raspberry `#C01F48` with white text, for the same contrast reason.
 - **Small text:** Sea Green and Marigold are darkened for text on white (the check is a contrast ratio of at least 4.5:1). The bright versions are for fills, bars and chart marks only.
 - Avoid single-edge borders on panels and top-of-page lines. Avoid gradient fills.
 - Charts use the brand series order: Sea Green, Marigold, Coral, then Cerulean and Raspberry.
@@ -218,6 +219,8 @@ Created on first start when the database is new, and by `npm run seed` (which wi
 - Names and companies are made up. No real people or real company names.
 
 ## Run and reset
+
+Once, after getting the code: `npm install`, which needs the internet (so does the first `npm run dev`, which fetches Python 3.12 and the backend libraries). After that, `npm run dev` is the only command needed and the app works offline.
 
 Per the stack: `npm run dev` (backend and frontend together), `npm test`, `npm run seed`. The database is a single file at `backend/data/accountable.db`, which is git-ignored. The backend creates the tables and the sample data if the file doesn't exist. The test run uses its own database file and different ports, so it never touches your data and can run while `npm run dev` is up.
 
