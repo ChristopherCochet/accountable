@@ -3,6 +3,7 @@ import type { Activity } from '../../api/types'
 import { formatDate, toIsoDate } from '../../format'
 import { useFollowUpDone } from '../activities/hooks'
 import { aboutPath } from './aboutPath'
+import { ScrollList } from './ScrollList'
 
 export function FollowUps({ items, overdue }: { items: Activity[]; overdue: number }) {
   const done = useFollowUpDone()
@@ -15,7 +16,7 @@ export function FollowUps({ items, overdue }: { items: Activity[]; overdue: numb
         {overdue > 0 && <span className="badge-alert">{overdue} overdue</span>}
       </h2>
       {items.length === 0 && <p className="mt-2 text-quiet">Nothing to follow up.</p>}
-      <ul className="mt-2">
+      <ScrollList label="Follow-up list">
         {items.map((item) => {
           const late = item.follow_up_date! < today
           return (
@@ -47,7 +48,7 @@ export function FollowUps({ items, overdue }: { items: Activity[]; overdue: numb
             </li>
           )
         })}
-      </ul>
+      </ScrollList>
     </section>
   )
 }

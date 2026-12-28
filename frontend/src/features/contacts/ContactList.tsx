@@ -1,4 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Contact } from '../../api/types'
 import { DataTable } from '../../components/DataTable'
@@ -12,6 +13,10 @@ import { ContactForm } from './ContactForm'
 import { useContacts } from './hooks'
 import { CONTACT_DELETE_NOTE, STATUS_NAMES } from './status'
 import { StatusBadge } from './StatusBadge'
+
+const EmailPart = ({ children }: { children: ReactNode }) => (
+  <span className="inline-block w-max max-w-56 text-[13px] [overflow-wrap:anywhere] xl:text-sm">{children}</span>
+)
 
 const columns: ColumnDef<Contact>[] = [
   {
@@ -33,18 +38,15 @@ const columns: ColumnDef<Contact>[] = [
     id: 'email',
     header: 'Email',
     accessorFn: (row) => row.email ?? '',
-    // Long addresses wrap before the @, so the table fits a narrow window.
+    // Wraps before the @. Each half keeps its width, so the other columns give way first.
+    // Only a very long half breaks inside itself.
     cell: ({ row }) => {
       const [local, domain] = (row.original.email ?? '').split('@')
       return (
-        <span className="[overflow-wrap:anywhere]">
-          {local}
-          {domain && (
-            <>
-              <wbr />@{domain}
-            </>
-          )}
-        </span>
+        <>
+          <EmailPart>{local}</EmailPart>
+          {domain && <EmailPart>@{domain}</EmailPart>}
+        </>
       )
     },
   },

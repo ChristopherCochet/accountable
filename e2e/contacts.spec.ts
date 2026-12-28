@@ -62,3 +62,35 @@ test('filter by status, follow the links, edit and delete from the page', async 
   await expect(page).toHaveURL(/\/contacts$/)
   await expect(page.getByRole('link', { name: 'Greta Testwell' })).toHaveCount(0)
 })
+
+test('emails only wrap before the @, and the table fits a narrow window', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await page.goto('/contacts')
+  await expect(page.getByRole('link', { name: 'Priya Lindqvist' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+
+  const result = await page.locator('tbody td:nth-child(4)').evaluateAll((cells) => {
+    // The addresses where the name or the domain is spread over more than one line.
+    const broken = cells.filter((cell) => {
+      const lines = [new Set<number>(), new Set<number>()]
+      let part = 0
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (let i = 0; i < node.textContent!.length; i++) {
+          if (node.textContent![i] === '@') part = 1
+          const range = document.createRange()
+          range.setStart(node, i)
+          range.setEnd(node, i + 1)
+          lines[part].add(Math.round(range.getBoundingClientRect().top))
+        }
+      }
+      return lines.some((tops) => tops.size > 1)
+    })
+    const scroller = cells[0].closest('table')!.parentElement!
+    return {
+      broken: broken.map((cell) => cell.textContent),
+      overflow: scroller.scrollWidth - scroller.clientWidth,
+    }
+  })
+  expect(result).toEqual({ broken: [], overflow: 0 })
+})

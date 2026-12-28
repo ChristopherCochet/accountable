@@ -91,3 +91,37 @@ test('the open totals match the board', async ({ page }) => {
   expect(await read(figure(page, 'Open value'))).toBe(open)
   expect(await read(figure(page, 'Expected revenue'))).toBe(expected)
 })
+
+test('hovering shows details, and the lists scroll', async ({ page }) => {
+  await page.goto('/')
+  const tip = page.getByRole('tooltip')
+
+  await page.getByRole('button', { name: 'Proposal stage details' }).hover()
+  await expect(tip).toContainText('Kept from Qualified')
+
+  for (const title of ['Revenue won per month', 'Deals won per month']) {
+    await page.getByRole('img', { name: new RegExp(`^${title}`) }).locator('svg').first().hover()
+    await expect(tip).toContainText('Revenue won')
+  }
+
+  const list = page.getByRole('list', { name: 'Recent activity list' })
+  await list.hover()
+  await page.mouse.wheel(0, 200)
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+})
+
+test('the biggest won deals and top organizations link to their pages', async ({ page }) => {
+  const deal = await newDeal(page, 'Dashboard whale', 9_000_000)
+  await page.request.patch(`/api/deals/${deal.id}`, { data: { stage: 'won' } })
+  await page.goto('/')
+
+  const deals = page.getByRole('region', { name: 'Biggest deals won' })
+  await expect(deals.getByRole('listitem').first()).toContainText('Dashboard whale')
+  const organizations = page.getByRole('region', { name: 'Top 5 organizations' })
+  await expect(organizations.getByRole('listitem').first()).toContainText('$9,000,000 USD')
+
+  await deals.getByRole('link', { name: 'Dashboard whale' }).click()
+  await expect(page).toHaveURL(`/deals/${deal.id}`)
+  // Later tests sort the deals by value, so take this one out again.
+  await page.request.delete(`/api/deals/${deal.id}`)
+})

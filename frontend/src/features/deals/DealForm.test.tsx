@@ -79,6 +79,29 @@ describe('DealForm', () => {
     expect(field('Close date')).toHaveValue('2027-03-01')
   })
 
+  it('keeps a typed close date when the stage changes', async () => {
+    const { user } = await show(deal)
+    await user.clear(field('Close date'))
+    await user.type(field('Close date'), '2027-09-09')
+    await user.selectOptions(field('Stage'), 'Negotiation')
+    expect(field('Close date')).toHaveValue('2027-09-09')
+    // Closing fills in today, and reopening brings the typed date back.
+    await user.selectOptions(field('Stage'), 'Won')
+    await user.selectOptions(field('Stage'), 'Lost')
+    expect(field('Close date')).toHaveValue(toIsoDate(new Date()))
+    await user.selectOptions(field('Stage'), 'Qualified')
+    expect(field('Close date')).toHaveValue('2027-09-09')
+  })
+
+  it('keeps a close date typed after closing', async () => {
+    const { user } = await show(deal)
+    await user.selectOptions(field('Stage'), 'Won')
+    await user.clear(field('Close date'))
+    await user.type(field('Close date'), '2026-11-11')
+    await user.selectOptions(field('Stage'), 'Proposal')
+    expect(field('Close date')).toHaveValue('2026-11-11')
+  })
+
   it('sends a trimmed name and leaves out the fixed probability', async () => {
     const { user, sent, onClose } = await show()
     await user.type(field('Name'), ' New deal ')

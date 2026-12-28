@@ -1,11 +1,28 @@
-import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
 import type { Month } from '../../api/types'
+import { Money } from '../../components/Money'
 import { formatMoney, formatMonth, formatShortMoney } from '../../format'
+import { ChartTip } from './ChartTip'
 
 const AXIS = { fill: '#4a6b77', fontSize: 12, fontFamily: 'JetBrains Mono' }
 const MARK = { fill: '#073b4c', fontSize: 13, fontWeight: 600, fontFamily: 'JetBrains Mono' }
 
 const withNames = (months: Month[]) => months.map((m) => ({ ...m, name: formatMonth(m.month) }))
+
+function MonthTip({ active, payload }: TooltipContentProps) {
+  if (!active || !payload?.length) return null
+  const { month, revenue, count } = payload[0].payload as Month
+  return (
+    <ChartTip
+      title={`${formatMonth(month)} ${month.slice(0, 4)}`}
+      rows={[
+        ['Revenue won', <Money value={revenue} />],
+        ['Deals won', count],
+        ['Average deal', <Money value={count ? Math.round(revenue / count) : 0} />],
+      ]}
+    />
+  )
+}
 
 export function RevenueChart({ months }: { months: Month[] }) {
   const data = withNames(months)
@@ -27,6 +44,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
             width={52}
             tickFormatter={formatShortMoney}
           />
+          <Tooltip content={MonthTip} isAnimationActive={false} />
           <Line
             dataKey="revenue"
             stroke="#118ab2"
@@ -71,6 +89,7 @@ export function DealsChart({ months }: { months: Month[] }) {
             axisLine={{ stroke: '#cdd8db' }}
             interval={0}
           />
+          <Tooltip content={MonthTip} isAnimationActive={false} cursor={{ fill: '#f0f4f5' }} />
           <Bar
             dataKey="count"
             fill="#06d6a0"

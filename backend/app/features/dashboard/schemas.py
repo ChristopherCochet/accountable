@@ -1,3 +1,5 @@
+from datetime import date
+
 from pydantic import BaseModel
 
 from app.features.activities.schemas import Activity
@@ -24,9 +26,26 @@ class FunnelStage(BaseModel):
     count: int
 
 
+class TopDeal(BaseModel):
+    id: int
+    name: str
+    organization_name: str
+    value: int
+    close_date: date
+
+
+class TopOrganization(BaseModel):
+    id: int
+    name: str
+    value: int  # total of its won deals
+    count: int
+
+
 class Dashboard(BaseModel):
     kpis: Kpis
     won_by_month: list[Month]
     funnel: list[FunnelStage]
     follow_ups: list[Activity]
     recent: list[Activity]
+    top_deals: list[TopDeal]
+    top_organizations: list[TopOrganization]

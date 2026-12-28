@@ -491,6 +491,10 @@ export interface components {
             follow_ups: components["schemas"]["Activity"][];
             /** Recent */
             recent: components["schemas"]["Activity"][];
+            /** Top Deals */
+            top_deals: components["schemas"]["TopDeal"][];
+            /** Top Organizations */
+            top_organizations: components["schemas"]["TopOrganization"][];
         };
         /** Deal */
         Deal: {
@@ -729,6 +733,33 @@ export interface components {
             industry?: string | null;
             /** Notes */
             notes?: string | null;
+        };
+        /** TopDeal */
+        TopDeal: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Organization Name */
+            organization_name: string;
+            /** Value */
+            value: number;
+            /**
+             * Close Date
+             * Format: date
+             */
+            close_date: string;
+        };
+        /** TopOrganization */
+        TopOrganization: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Value */
+            value: number;
+            /** Count */
+            count: number;
         };
         /** ValidationError */
         ValidationError: {

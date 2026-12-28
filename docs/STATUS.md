@@ -27,7 +27,7 @@ Wait for the line `Application startup complete`, then open http://localhost:517
 ## Done
 
 - Build phases 1 to 9 of `docs/plan.md`: skeleton, data layer, organizations, contacts, deals, activities and timelines, pipeline, dashboard, polish.
-- Tests: 82 backend (pytest), 62 frontend (Vitest), 27 end to end (Playwright). `npm test` and `npm run check` pass.
+- Tests: 84 backend (pytest), 68 frontend (Vitest), 30 end to end (Playwright). `npm test` and `npm run check` pass.
 - Run instructions followed from a fresh copy. Each section loaded in under a second, with no console errors and no requests to outside servers.
 - Screens checked by eye at 1440, 1280 and 1024 px. `npm test` saves the pictures in `screenshots/`.
 
@@ -50,7 +50,7 @@ The React app in `frontend/` calls the FastAPI backend in `backend/` under `/api
 | 5 | Activities and follow-ups | `activities.spec.ts`, `dashboard.spec.ts` |
 | 6 | Dashboard figures | `test_dashboard.py`, `dashboard.spec.ts` |
 | 7 | Follows the brand | Check by eye, plus contrast checks in `screens.spec.ts`. Owner to confirm. |
-| 8 | Used end to end in a browser | Automated in Chrome. A person has not done it yet. |
+| 8 | Used end to end in a browser | Automated tests, plus a scripted walkthrough on 2026-12-28 using `npm run dev` (with restart and reset) and screenshots checked by eye. No console errors. A person has not done it yet. |
 | 9 | Tests pass and the owner confirms | Tests pass. Owner's click-through still to do. |
 
 ## Planning, done earlier
@@ -74,6 +74,12 @@ The React app in `frontend/` calls the FastAPI backend in `backend/` under `/api
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-28, organization names:** the backend ignores upper and lower case for accented letters too. SQLite's own rule only covers A to Z and stays as a safety net.
+- **2026-12-28, typed close dates:** changing a deal's stage in the form keeps a close date you typed. Only moving to Won or Lost fills in today.
+- **2026-12-28, review policy:** `docs/REVIEW.md` sets what a review checks and what blocks a merge. `spec.md` is what changes are checked against.
+- **2026-12-28, top fives:** the dashboard ranks the biggest won deals and the organizations with the most won value, over all time.
+- **2026-12-28, funnel conversion:** each stage shows the share of the previous stage's value that reached it.
+- **2026-12-28, interactive dashboard:** hovering the river or a chart shows the details, and the follow-ups and recent activity lists scroll. No backend change.
 - **2026-12-27, test command:** `npm test` runs all three groups even when one fails, and fails if any test fails. No automatic retries, so a flaky test shows up as a failure. A forgotten `.only` also fails the run.
 - **2026-12-27, library versions:** TypeScript 5.9 (the type generator and linter don't support 7 yet) and TanStack Table 8.
 - **2026-12-27, table layout:** long emails wrap before the `@`, so tables fit at 1024 px.

@@ -99,9 +99,25 @@ def test_recent_activity_is_the_latest_ten(client, make):
     assert [r["description"] for r in recent][:3] == ["Moved from New to Won", "12", "11"]
 
 
+def test_the_top_won_deals_and_organizations(client, make):
+    for number in range(1, 7):
+        organization = make.organization(name=f"Org {number}")
+        make.deal(organization, name=f"Deal {number}", stage="won", value=number * 100)
+        make.deal(organization, stage="new", value=9999)  # open: not counted
+    make.deal(organization, name="Small", stage="won", value=50)
+    result = dashboard(client)
+    assert [d["name"] for d in result["top_deals"]] == [f"Deal {n}" for n in (6, 5, 4, 3, 2)]
+    assert [(o["name"], o["value"], o["count"]) for o in result["top_organizations"]][:2] == [
+        ("Org 6", 650, 2),
+        ("Org 5", 500, 1),
+    ]
+    assert len(result["top_organizations"]) == 5
+
+
 def test_an_empty_database(client):
     result = dashboard(client)
     assert set(result["kpis"].values()) == {0}
     assert len(result["won_by_month"]) == 12
     assert [f["value"] for f in result["funnel"]] == [0] * 5
     assert result["follow_ups"] == result["recent"] == []
+    assert result["top_deals"] == result["top_organizations"] == []

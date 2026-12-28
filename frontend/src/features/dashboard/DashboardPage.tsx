@@ -4,9 +4,11 @@ import { queryKeys } from '../../api/queryKeys'
 import type { Dashboard } from '../../api/types'
 import { LoadError, Loading } from '../../components/Loading'
 import { Money } from '../../components/Money'
+import { formatDate } from '../../format'
 import { FollowUps } from './FollowUps'
 import { RecentActivity } from './RecentActivity'
 import { River } from './River'
+import { TopList } from './TopList'
 import { DealsChart, RevenueChart } from './WonCharts'
 
 export function DashboardPage() {
@@ -17,7 +19,8 @@ export function DashboardPage() {
 
   if (dashboard.isPending) return <Loading />
   if (dashboard.isError) return <LoadError message={dashboard.error.message} />
-  const { kpis, funnel, won_by_month: months, follow_ups, recent } = dashboard.data
+  const { kpis, funnel, won_by_month: months, follow_ups, recent, top_deals, top_organizations } =
+    dashboard.data
 
   return (
     <>
@@ -62,6 +65,29 @@ export function DashboardPage() {
           </p>
           <DealsChart months={months} />
         </section>
+      </div>
+
+      <div className="mb-5 grid items-start gap-5 lg:grid-cols-2">
+        <TopList
+          title="Biggest deals won"
+          items={top_deals.map((deal) => ({
+            id: deal.id,
+            to: `/deals/${deal.id}`,
+            name: deal.name,
+            detail: `${deal.organization_name}, ${formatDate(deal.close_date)}`,
+            value: deal.value,
+          }))}
+        />
+        <TopList
+          title="Top 5 organizations"
+          items={top_organizations.map((organization) => ({
+            id: organization.id,
+            to: `/organizations/${organization.id}`,
+            name: organization.name,
+            detail: `${organization.count} ${organization.count === 1 ? 'deal' : 'deals'} won`,
+            value: organization.value,
+          }))}
+        />
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">

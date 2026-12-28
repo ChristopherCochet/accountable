@@ -32,11 +32,11 @@ const columns: ColumnDef<Deal>[] = [
   },
   { accessorKey: 'organization_name', header: 'Organization' },
   {
-    // Sorted in pipeline order, searched by name.
+    // Searched by name, sorted in pipeline order.
     id: 'stage',
     header: 'Stage',
-    accessorFn: (row) => STAGES.indexOf(row.stage),
-    meta: { search: (row) => STAGE_NAMES[row.stage] },
+    accessorFn: (row) => STAGE_NAMES[row.stage],
+    sortingFn: (a, b) => STAGES.indexOf(a.original.stage) - STAGES.indexOf(b.original.stage),
     cell: ({ row }) => <StageBadge stage={row.original.stage} />,
   },
   {

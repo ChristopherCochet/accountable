@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import type { Contact, Deal, Organization, Stage } from '../../api/types'
 import { Field } from '../../components/Field'
@@ -58,14 +59,27 @@ function Fields({
     name: ['organization_id', 'stage'],
   })
 
+  // The close date from before closing filled in today, to give back on reopening.
+  const replacedDate = useRef<string | null>(null)
+
   // Show what the stage rules will do, before saving.
   const followStage = (next: Stage) => {
     const unchanged = next === deal?.stage
     const probability = unchanged ? deal.probability : DEFAULT_PROBABILITY[next]
     form.setValue('probability', String(probability))
-    if (deal) {
-      const closing = !unchanged && !isOpen(next)
-      form.setValue('close_date', closing ? toIsoDate(new Date()) : deal.close_date)
+    if (deal) followCloseDate(next)
+  }
+
+  // Closing fills in today. Otherwise a date typed by the user is left alone.
+  const followCloseDate = (next: Stage) => {
+    const today = toIsoDate(new Date())
+    const current = form.getValues('close_date')
+    if (next !== deal?.stage && !isOpen(next)) {
+      replacedDate.current ??= current
+      form.setValue('close_date', today)
+    } else if (replacedDate.current !== null) {
+      if (current === today) form.setValue('close_date', replacedDate.current)
+      replacedDate.current = null
     }
   }
 

@@ -22,5 +22,6 @@ class OrganizationRepository(Repository):
         )
 
     def find_by_name(self, name: str):
-        rows = self.list(organizations.c.name == name)  # the column ignores case
-        return rows[0] if rows else None
+        # Compared here: SQLite only ignores case for the letters A to Z.
+        wanted = name.casefold()
+        return next((row for row in self.list() if row["name"].casefold() == wanted), None)

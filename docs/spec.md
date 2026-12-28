@@ -170,6 +170,8 @@ All under `/api`, JSON in and out. Errors use normal HTTP codes with a short mes
 - **Funnel:** per open stage plus won, the cumulative value and deal count (see decision 3).
 - **Follow-ups:** not-done follow-ups, overdue first, then soonest, each with the contact or deal it belongs to.
 - **Recent activity:** the latest 10 entries across everything, including system entries.
+- **Top deals:** the 5 biggest won deals of all time.
+- **Top organizations:** the 5 with the highest total won value of all time, each with its number of won deals.
 
 ## Screens
 
@@ -182,7 +184,11 @@ Layout: a slim, white, fixed left sidebar (logo mark, then five sections, each a
 - Key figures sit beside what they describe, with no separate row of tiles: open pipeline and expected revenue at the top of the page, revenue won and deals won this month above their charts.
 - Pipeline visual, the main feature, across the full width: a "river" that flows left to right from New to Won in the stage colors. Its height at each stage is the cumulative value, with the stage name, value and deal count underneath.
 - Below it, side by side: a line chart of revenue won per month and a bar chart of deals won per month, last 12 months.
+- Then biggest deals won and top 5 organizations, side by side. Each name links to its page.
 - Then follow-ups and recent activity, side by side.
+- The middle of each river stage shows its conversion: the share of the previous stage's value that reached it. New is the 100% starting point.
+- Hovering a river stage or a month on either chart shows a box with its details. A river stage also shows this on keyboard focus.
+- The follow-ups and recent activity lists have a fixed height and scroll inside their panels.
 - Follow-ups panel: the heading shows how many are overdue. Overdue ones are marked with Raspberry, and each has a "Done" button that updates the list and the count straight away.
 - Recent activity panel: 10 latest entries with type icon, text, who it's about and relative time.
 

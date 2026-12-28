@@ -24,6 +24,17 @@ def test_a_duplicate_name_is_refused_whatever_the_case(client, make):
         assert response.json()["errors"] == {"name": "That name is already used"}
 
 
+def test_a_duplicate_accented_name_is_refused_whatever_the_case(client, make):
+    make.organization(name="Émile Works")
+    other = make.organization(name="Other")
+    for response in (
+        client.post("/api/organizations", json={"name": "émile works"}),
+        client.patch(f"/api/organizations/{other['id']}", json={"name": "ÉMILE WORKS"}),
+    ):
+        assert response.status_code == 409
+        assert response.json()["errors"] == {"name": "That name is already used"}
+
+
 def test_a_record_can_change_the_case_of_its_own_name(client, make):
     acme = make.organization(name="Acme")
     response = client.patch(f"/api/organizations/{acme['id']}", json={"name": "ACME"})
