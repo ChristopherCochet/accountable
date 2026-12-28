@@ -319,7 +319,7 @@ Error messages say what to fix in plain words, such as "Enter a name", and the f
 - **Feels quick:** with the sample data, a dropped card and its totals update at once, and pages show their content within about a second.
 - **Accessible:** everything works by keyboard, focus is visible, fields have labels, small text meets 4.5:1 contrast, and color is never the only signal (late deals also say "Late").
 - **Works offline:** no requests to outside servers when the app is used.
-- **Clean code:** `npm run check` passes. Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, Ruff for Python, a cyclomatic complexity of 15 at most per function, `tsc` and `ty` for types, gitleaks for secrets, and all tests with at least 80% unit test coverage. `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes formatting.
+- **Clean code:** `npm run check` passes. Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, Ruff for Python, a cyclomatic complexity of 15 at most per function, `tsc` and `ty` for types, gitleaks for secrets, and all tests with at least 80% unit test coverage. `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes formatting. A git pre-commit hook runs the formatting, lint, type and secret checks. Claude Code's hooks run `npm run check:quick` after each turn and block edits to `.env`.
 
 ### Before a change is done
 

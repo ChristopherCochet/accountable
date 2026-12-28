@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "check": "concurrently --max-processes 1 \"npm:lint:*\" \"npm:typecheck:*\" \"npm:secrets\" \"npm:test\"",
     "check:quick": "concurrently --max-processes 1 \"npm:lint:*\" \"npm:typecheck:*\" \"npm:secrets\" \"npm:test:backend\" \"npm:test:frontend\"",
+    "check:static": "concurrently --max-processes 1 \"npm:lint:*\" \"npm:typecheck:*\"",
     "format": "npm run format --workspace frontend && uv run ruff format backend",
     "lint:prettier": "npm run format:check --workspace frontend",
     "lint:eslint": "npm run lint --workspace frontend",
@@ -29,13 +30,15 @@
     "typecheck:api-types": "npm run types -- --check",
     "typecheck:backend": "uv run ty check backend",
     "secrets": "gitleaks git . --redact --no-banner && gitleaks dir . --redact --no-banner --config scripts/gitleaks-dir.toml",
-    "types": "node scripts/types.mjs"
+    "types": "node scripts/types.mjs",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "concurrently": "^10.1.0",
+    "lefthook": "^2.3.3",
     "openapi-typescript": "^7.13.0",
     "typescript": "~5.9"
   }

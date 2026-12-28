@@ -1,0 +1,19 @@
+# Git's pre-commit hook. Quick checks only: `npm run check` runs the tests too.
+pre-commit:
+  # Run in order and stop at the first failure, so the checks see the formatted files.
+  piped: true
+  jobs:
+    - name: format frontend
+      root: frontend/
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format backend
+      glob: '*.py'
+      run: uv run ruff format --force-exclude {staged_files}
+      stage_fixed: true
+    - name: lint and types
+      run: npm run check:static
+    - name: secrets
+      run: gitleaks git . --staged --redact --no-banner
+      fail_text: >-
+        Remove any secret it found. If gitleaks isn't installed, see https://github.com/gitleaks/gitleaks#installing

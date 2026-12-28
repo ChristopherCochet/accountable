@@ -74,6 +74,7 @@ The React app in `frontend/` calls the FastAPI backend in `backend/` under `/api
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-28, hooks:** lefthook runs the pre-commit checks without tests. Claude Code runs `npm run check:quick` when it finishes a turn, blocking once and then only warning. Edits to `.env` files are blocked, as is any shell command naming one, because a command can edit a file in too many ways to tell apart.
 - **2026-12-28, one check command:** `npm run check` runs formatting, lint, complexity (15 at most), types, secrets and all tests with 80% unit coverage. Coverage is measured on statements, branches, functions and lines, for backend and frontend separately.
 - **2026-12-28, scrolling lists:** the accessibility rule on `tabIndex` also allows `region`, so the dashboard's scrolling lists can take keyboard focus.
 - **2026-12-28, secrets scan:** the files on disk are scanned with the root `.env` allowed. The git history is scanned with no exceptions, so a committed `.env` is caught.
