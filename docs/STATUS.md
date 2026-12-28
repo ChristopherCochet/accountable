@@ -74,6 +74,7 @@ The React app in `frontend/` calls the FastAPI backend in `backend/` under `/api
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-27, test command:** `npm test` runs all three groups even when one fails, and fails if any test fails. No automatic retries, so a flaky test shows up as a failure. A forgotten `.only` also fails the run.
 - **2026-12-27, library versions:** TypeScript 5.9 (the type generator and linter don't support 7 yet) and TanStack Table 8.
 - **2026-12-27, table layout:** long emails wrap before the `@`, so tables fit at 1024 px.
 - **2026-12-27, chart colors:** as in the chosen mockup (Cerulean line, Sea Green bars).
@@ -109,5 +110,5 @@ The main choices so far, newest first. Details are in `docs/spec.md`.
 
 - Not run on a Mac or Windows computer.
 - Not tried with the network switched off. The browser tests fail on any outside request.
-- In this Codespace, Chrome tabs sometimes crashed during browser tests while another coding session was also running. The last full run passed.
+- In this Codespace, a Chrome tab occasionally crashes during a browser test (`Target crashed`), including once with no other session running. The cause is unknown, and repeat runs did not reproduce it. Run `npm test` again if it happens.
 - Sign-in, several users and a record of who did what are for a later intent.

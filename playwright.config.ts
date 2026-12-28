@@ -9,6 +9,7 @@ const database = path.resolve('backend/data/e2e.db')
 export default defineConfig({
   testDir: 'e2e',
   workers: 1,
+  forbidOnly: true,
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     channel: 'chrome',

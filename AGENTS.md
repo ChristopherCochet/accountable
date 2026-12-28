@@ -10,3 +10,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STATUS.md`: what's done so far, and the decisions made
 
 Update `docs/STATUS.md` when you finish a piece of work, and every time a decision worth documenting is made (add it to the Decisions section with the date)
+
+## Testing
+
+`npm test` runs every test: backend unit tests (pytest), frontend unit tests (Vitest) and end-to-end tests (Playwright, which starts the app itself). All three groups run even if one fails, and the command fails if any test fails.
+
+Run `npm test` and `npm run check` before calling a piece of work finished. Fix failures rather than skipping or weakening tests.
