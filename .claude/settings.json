@@ -20,7 +20,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-env-edits.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-env-edits.mjs\"",
+            "onFailure": "block"
           }
         ]
       }
