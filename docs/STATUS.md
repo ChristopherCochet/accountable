@@ -26,7 +26,7 @@ Wait for the line `Application startup complete`, then open http://localhost:517
 
 ## Done
 
-- Build phases 1 to 9 of `docs/plan.md`: skeleton, data layer, organizations, contacts, deals, activities and timelines, pipeline, dashboard, polish.
+- Build phases 1 to 9 of `docs/changes/mvp/plan.md`: skeleton, data layer, organizations, contacts, deals, activities and timelines, pipeline, dashboard, polish.
 - Tests: 84 backend (pytest), 68 frontend (Vitest), 30 end to end (Playwright). `npm test` and `npm run check` pass.
 - Run instructions followed from a fresh copy. Each section loaded in under a second, with no console errors and no requests to outside servers.
 - Screens checked by eye at 1440, 1280 and 1024 px. `npm test` saves the pictures in `screenshots/`.
@@ -55,7 +55,7 @@ The React app in `frontend/` calls the FastAPI backend in `backend/` under `/api
 
 ## Planning, done earlier
 
-- Intent interviewed and clarified in `docs/intent.md`:
+- Intent interviewed and clarified in `docs/changes/mvp/intent.md`:
   - MVP is a demo and learning build for one user.
   - Deleting an organization removes its contacts, deals and activities. Deleting a contact keeps its deals and clears their main contact.
   - Contact status changes are logged in the timeline, like deal stage changes.
@@ -68,12 +68,13 @@ The React app in `frontend/` calls the FastAPI backend in `backend/` under `/api
 - Quality and validation section added to `docs/spec.md`: field rules, the quality bar, and the checks before a step or the MVP is done.
 - Three design mockups of the dashboard and pipeline in `docs/mockups/` (A Day sheet, B Chart room, C River), each as HTML with a screenshot beside it. Static, with made-up data.
 - Design direction chosen: C's dashboard with B's pipeline board, sharing C's sidebar. Mocked up as `final-dashboard` and `final-pipeline` in `docs/mockups/`, and `docs/spec.md` follows it.
-- Build plan written in `docs/plan.md`: files that change, nine phases, risks and proof (the tests).
+- Build plan written in `docs/changes/mvp/plan.md`: files that change, nine phases, risks and proof (the tests).
 
 ## Decisions
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-28, docs layout:** `docs/spec.md` describes the whole product as it stands and is read first. Each change keeps its intent and plan in `docs/changes/<branch name>/`, and only the current change's folder is read. Review flags code the spec doesn't describe.
 - **2026-12-28, organization names:** the backend ignores upper and lower case for accented letters too. SQLite's own rule only covers A to Z and stays as a safety net.
 - **2026-12-28, typed close dates:** changing a deal's stage in the form keeps a close date you typed. Only moving to Won or Lost fills in today.
 - **2026-12-28, review policy:** `docs/REVIEW.md` sets what a review checks and what blocks a merge. `spec.md` is what changes are checked against.
@@ -93,7 +94,7 @@ The main choices so far, newest first. Details are in `docs/spec.md`.
 - **2026-12-27, data types:** the frontend's types are generated from the backend's API, from phase 3.
 - **2026-12-27, run instructions:** they go in this file, as the tech stack says (not a separate `docs/RUNNING.md`). Written in phase 1, checked in phase 9.
 - **2026-12-27, dashboard figures:** the dashboard's figures are those in the chosen mockup (open pipeline, expected revenue, revenue and deals won this month), plus an overdue count on the follow-ups panel. No year-to-date totals, open deal count or tiles.
-- **2026-12-27, build plan:** nine phases, as laid out in `docs/plan.md`.
+- **2026-12-27, build plan:** nine phases, as laid out in `docs/changes/mvp/plan.md`.
 - **2026-12-27, install step:** a one-time `npm install`, then `npm run dev` is the one command.
 - **2026-12-27, Delete button:** the darker Raspberry, `#C01F48`, with white text.
 - **2026-12-27, reopened deals:** a deal moved out of Won or Lost keeps its close date, and the edit form opens so a new one can be picked.

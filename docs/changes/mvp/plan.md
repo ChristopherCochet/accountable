@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-How we get from `docs/intent.md` (what and why) and `docs/spec.md` (requirements and design) to a working app. If this plan and the spec disagree, the spec wins.
+How we get from `docs/changes/mvp/intent.md` (what and why) and `docs/spec.md` (requirements and design) to a working app. If this plan and the spec disagree, the spec wins.
 
 In short: a React app in the browser talks to a FastAPI backend, which keeps everything in one SQLite file. No app code exists yet, so nearly every file below is new.
 
@@ -59,7 +59,7 @@ The number in the last column is the phase that first creates the file. Later ph
 - `docs/STATUS.md`: updated at the end of every phase and whenever a decision is made. Phase 1 adds what to install, and how to start, stop and reset the app.
 - `docs/spec.md`: only if a decision changes.
 - `.gitignore`: already covers the database, `node_modules` and test output. Change only if something slips through.
-- `README.md`, `docs/intent.md`, `docs/mockups/`, `course/` and `community_contributions/`: not touched.
+- `README.md`, `docs/changes/mvp/intent.md`, `docs/mockups/`, `course/` and `community_contributions/`: not touched.
 
 ## 2. Order of work
 
