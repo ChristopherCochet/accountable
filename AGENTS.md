@@ -29,4 +29,8 @@ Update `docs/STATUS.md` when you finish a piece of work, and every time a decisi
 - When Claude Code finishes a turn (`.claude/hooks/check-on-stop.mjs`): runs `npm run check:quick`. It blocks once, then only warns.
 - Before Claude Code edits a file or runs a shell command (`.claude/hooks/block-env-edits.mjs`): blocks edits to `.env` files, and any shell command that names one.
 
+## CI
+
+`.github/workflows/ci.yml` runs on every push to any branch. It scans for secrets first, then runs `npm run check`. When a run fails in the browser tests, it keeps the Playwright report. It uses no secrets.
+
 Run `npm run check` before calling a piece of work finished. Fix failures rather than skipping or weakening tests or rules. If a rule doesn't suit the project, ask the owner first.

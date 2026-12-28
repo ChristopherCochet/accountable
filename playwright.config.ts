@@ -10,6 +10,8 @@ export default defineConfig({
   testDir: 'e2e',
   workers: 1,
   forbidOnly: true,
+  // CI also writes an HTML report, which the workflow uploads when a run fails.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     channel: 'chrome',
