@@ -74,6 +74,7 @@ The React app in `frontend/` calls the FastAPI backend in `backend/` under `/api
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-28, coding standards:** `docs/STANDARDS.md` sets how code is written, and `AGENTS.md` points to it.
 - **2026-12-28, docs layout:** `docs/spec.md` describes the whole product as it stands and is read first. Each change keeps its intent and plan in `docs/changes/<branch name>/`, and only the current change's folder is read. Review flags code the spec doesn't describe.
 - **2026-12-28, organization names:** the backend ignores upper and lower case for accented letters too. SQLite's own rule only covers A to Z and stays as a safety net.
 - **2026-12-28, typed close dates:** changing a deal's stage in the form keeps a close date you typed. Only moving to Won or Lost fills in today.
