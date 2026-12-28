@@ -7,7 +7,7 @@ from app.schemas import DeleteImpact
 
 
 def _count(connection: Connection, table, *where) -> int:
-    return connection.scalar(select(func.count()).select_from(table).where(*where))
+    return connection.execute(select(func.count()).select_from(table).where(*where)).scalar_one()
 
 
 def organization_impact(connection: Connection, organization_id: int) -> DeleteImpact:

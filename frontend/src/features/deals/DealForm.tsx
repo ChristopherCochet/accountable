@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm, useWatch, type UseFormReturn } from 'react-hook-form'
 import type { Contact, Deal, Organization, Stage } from '../../api/types'
 import { Field } from '../../components/Field'
 import { FormPanel } from '../../components/FormPanel'
@@ -10,7 +10,7 @@ import { DEFAULT_PROBABILITY, isOpen, STAGE_NAMES, STAGES } from '../../rules'
 import { useContacts } from '../contacts/hooks'
 import { useOrganizations } from '../organizations/hooks'
 import { useSaveDeal } from './hooks'
-import { dealSchema } from './schema'
+import { dealSchema, type DealSaved, type DealValues } from './schema'
 
 interface Props {
   deal?: Deal
@@ -31,44 +31,22 @@ export function DealForm(props: Props) {
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
 
-function Fields({
-  deal,
-  stage: startStage = 'new',
-  focusCloseDate,
-  onClose,
-  organizations,
-  contacts,
-}: Props & { organizations: Organization[]; contacts: Contact[] }) {
-  const form = useForm({
-    resolver: zodResolver(dealSchema),
-    defaultValues: {
-      name: deal?.name ?? '',
-      organization_id: String(deal?.organization_id ?? ''),
-      contact_id: String(deal?.contact_id ?? ''),
-      stage: deal?.stage ?? startStage,
-      value: deal ? String(deal.value) : '',
-      probability: String(deal?.probability ?? DEFAULT_PROBABILITY[startStage]),
-      close_date: deal?.close_date ?? '',
-    },
-  })
-  const save = useSaveDeal(deal?.id)
-  const { submit, error, saving } = useSaveForm(form, save.mutateAsync, onClose)
-  const { errors } = form.formState
-  const [organizationId, stage] = useWatch({
-    control: form.control,
-    name: ['organization_id', 'stage'],
-  })
+function startingValues(deal: Deal | undefined, startStage: Stage) {
+  return {
+    name: deal?.name ?? '',
+    organization_id: String(deal?.organization_id ?? ''),
+    contact_id: String(deal?.contact_id ?? ''),
+    stage: deal?.stage ?? startStage,
+    value: deal ? String(deal.value) : '',
+    probability: String(deal?.probability ?? DEFAULT_PROBABILITY[startStage]),
+    close_date: deal?.close_date ?? '',
+  }
+}
 
+/** Shows what the stage rules will do, before saving. */
+function useStageRules(form: UseFormReturn<DealValues, unknown, DealSaved>, deal?: Deal) {
   // The close date from before closing filled in today, to give back on reopening.
   const replacedDate = useRef<string | null>(null)
-
-  // Show what the stage rules will do, before saving.
-  const followStage = (next: Stage) => {
-    const unchanged = next === deal?.stage
-    const probability = unchanged ? deal.probability : DEFAULT_PROBABILITY[next]
-    form.setValue('probability', String(probability))
-    if (deal) followCloseDate(next)
-  }
 
   // Closing fills in today. Otherwise a date typed by the user is left alone.
   const followCloseDate = (next: Stage) => {
@@ -82,6 +60,36 @@ function Fields({
       replacedDate.current = null
     }
   }
+
+  return (next: Stage) => {
+    const unchanged = next === deal?.stage
+    const probability = unchanged ? deal.probability : DEFAULT_PROBABILITY[next]
+    form.setValue('probability', String(probability))
+    if (deal) followCloseDate(next)
+  }
+}
+
+function Fields({
+  deal,
+  stage: startStage = 'new',
+  focusCloseDate,
+  onClose,
+  organizations,
+  contacts,
+}: Props & { organizations: Organization[]; contacts: Contact[] }) {
+  const form = useForm({
+    resolver: zodResolver(dealSchema),
+    defaultValues: startingValues(deal, startStage),
+  })
+  const save = useSaveDeal(deal?.id)
+  const { submit, error, saving } = useSaveForm(form, save.mutateAsync, onClose)
+  const { errors } = form.formState
+  const [organizationId, stage] = useWatch({
+    control: form.control,
+    name: ['organization_id', 'stage'],
+  })
+
+  const followStage = useStageRules(form, deal)
 
   return (
     <FormPanel

@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas import Name
+from app.schemas import Name, unchanged
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Value = Annotated[int, Field(ge=0, le=1_000_000_000_000)]
@@ -20,14 +20,15 @@ class DealCreate(BaseModel):
     close_date: date
 
 
-class DealUpdate(DealCreate):
+class DealUpdate(BaseModel):
     # Left out means unchanged. Only contact_id can be cleared with null.
-    name: Name = None
-    organization_id: int = None
-    stage: Stage = None
-    value: Value = None
-    probability: Probability = None
-    close_date: date = None
+    name: Name = unchanged()
+    organization_id: int = unchanged()
+    contact_id: int | None = None
+    stage: Stage = unchanged()
+    value: Value = unchanged()
+    probability: Probability = unchanged()
+    close_date: date = unchanged()
 
 
 class Deal(BaseModel):

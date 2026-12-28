@@ -15,7 +15,9 @@ import { CONTACT_DELETE_NOTE, STATUS_NAMES } from './status'
 import { StatusBadge } from './StatusBadge'
 
 const EmailPart = ({ children }: { children: ReactNode }) => (
-  <span className="inline-block w-max max-w-56 text-[13px] [overflow-wrap:anywhere] xl:text-sm">{children}</span>
+  <span className="inline-block w-max max-w-56 text-[13px] [overflow-wrap:anywhere] xl:text-sm">
+    {children}
+  </span>
 )
 
 const columns: ColumnDef<Contact>[] = [

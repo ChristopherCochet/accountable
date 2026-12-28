@@ -14,7 +14,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div role="status" className="fixed right-6 bottom-6 z-50">
         {message && (
-          <p className="rounded-xl bg-ink px-5 py-3 font-semibold text-white shadow-lg">{message}</p>
+          <p className="rounded-xl bg-ink px-5 py-3 font-semibold text-white shadow-lg">
+            {message}
+          </p>
         )}
       </div>
     </ToastContext.Provider>

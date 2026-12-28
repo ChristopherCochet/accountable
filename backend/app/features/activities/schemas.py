@@ -3,6 +3,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, StringConstraints
 
+from app.schemas import unchanged
+
 UserKind = Literal["note", "call", "email"]
 Kind = Literal["note", "call", "email", "stage_change", "status_change"]
 Description = Annotated[
@@ -32,11 +34,11 @@ class ActivityCreate(BaseModel):
 
 class ActivityUpdate(BaseModel):
     # Left out means unchanged. Only follow_up_date can be cleared with null.
-    kind: UserKind = None
-    description: Description = None
-    occurred_at: OccurredAt = None
+    kind: UserKind = unchanged()
+    description: Description = unchanged()
+    occurred_at: OccurredAt = unchanged()
     follow_up_date: date | None = None
-    follow_up_done: bool = None
+    follow_up_done: bool = unchanged()
 
 
 class Activity(BaseModel):

@@ -15,10 +15,12 @@ export function DealCard({ deal, onOpen }: { deal: Deal; onOpen: (deal: Deal) =>
   const late = isLate(deal.stage, deal.close_date, toIsoDate(new Date()))
 
   return (
-    <article
+    <div
       ref={setNodeRef}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       aria-label={deal.name}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={`cursor-grab touch-none rounded-[10px] px-3 ${open ? 'py-2.5' : 'py-2'} ${
@@ -50,6 +52,6 @@ export function DealCard({ deal, onOpen }: { deal: Deal; onOpen: (deal: Deal) =>
           />
         </div>
       )}
-    </article>
+    </div>
   )
 }

@@ -53,7 +53,11 @@ export function Column({
         items={cards.map((deal) => deal.id)}
         strategy={verticalListSortingStrategy}
       >
-        <div ref={setNodeRef} data-testid={`cards-${stage}`} className="grid min-h-40 flex-1 content-start gap-1.5">
+        <div
+          ref={setNodeRef}
+          data-testid={`cards-${stage}`}
+          className="grid min-h-40 flex-1 content-start gap-1.5"
+        >
           {cards.map((deal) => (
             <DealCard key={deal.id} deal={deal} onOpen={onOpen} />
           ))}

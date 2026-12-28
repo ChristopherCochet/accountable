@@ -28,7 +28,8 @@ class Repository:
         return rows[0] if rows else None
 
     def insert(self, values: Row) -> int:
-        return self.connection.execute(insert(self.table).values(values)).inserted_primary_key[0]
+        query = insert(self.table).values(values).returning(self.table.c.id)
+        return self.connection.execute(query).scalar_one()
 
     def update(self, record_id: int, values: Row) -> None:
         if values:

@@ -19,8 +19,15 @@ export function DashboardPage() {
 
   if (dashboard.isPending) return <Loading />
   if (dashboard.isError) return <LoadError message={dashboard.error.message} />
-  const { kpis, funnel, won_by_month: months, follow_ups, recent, top_deals, top_organizations } =
-    dashboard.data
+  const {
+    kpis,
+    funnel,
+    won_by_month: months,
+    follow_ups,
+    recent,
+    top_deals,
+    top_organizations,
+  } = dashboard.data
 
   return (
     <>

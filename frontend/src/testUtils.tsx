@@ -6,12 +6,12 @@ import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { ToastProvider } from './components/Toast'
 
-export function renderWithApp(ui: ReactNode) {
+export function renderWithApp(ui: ReactNode, path = '/') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
       <ToastProvider>
-        <MemoryRouter>{ui}</MemoryRouter>
+        <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
       </ToastProvider>
     </QueryClientProvider>,
   )
@@ -31,4 +31,52 @@ export function fakeApi(replies: Record<string, Reply>) {
     return new Response(JSON.stringify(reply.body), { status: reply.status ?? 200 })
   })
   return calls
+}
+
+/** Sample records, shaped like the backend's answers. */
+export const sample = {
+  organization: {
+    id: 7,
+    name: 'Acme',
+    website: 'https://acme.example.com',
+    industry: 'Printing',
+    notes: null,
+    contact_count: 1,
+    deal_count: 1,
+  },
+  contact: {
+    id: 3,
+    name: 'Ada Byron',
+    organization_id: 7,
+    organization_name: 'Acme',
+    email: 'ada@acme.example.com',
+    phone: '+1 555 0100',
+    job_title: 'Buyer',
+    status: 'lead',
+  },
+  deal: {
+    id: 5,
+    name: 'Scanners',
+    organization_id: 7,
+    organization_name: 'Acme',
+    contact_id: 3,
+    contact_name: 'Ada Byron',
+    stage: 'proposal',
+    value: 2000,
+    probability: 50,
+    close_date: '2020-03-01',
+    position: 0,
+  },
+  activity: {
+    id: 11,
+    kind: 'call',
+    contact_id: 3,
+    deal_id: null,
+    description: 'Rang them',
+    occurred_at: '2026-12-01T09:00:00',
+    follow_up_date: '2020-01-05',
+    follow_up_done: false,
+    about_name: 'Ada Byron',
+    organization_name: 'Acme',
+  },
 }

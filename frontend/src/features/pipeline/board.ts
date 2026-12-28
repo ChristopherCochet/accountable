@@ -1,5 +1,6 @@
 /** The board's ordering and totals, kept apart from the screen so it can be tested. */
 import type { Deal, Stage } from '../../api/types'
+import { arrayMove } from '@dnd-kit/sortable'
 import { toIsoDate } from '../../format'
 import { DEFAULT_PROBABILITY, expectedRevenue, isOpen, STAGES, totalValue } from '../../rules'
 
@@ -63,4 +64,47 @@ export function moveDeal(
   const all = columns(deals.filter((deal) => deal.id !== id))
   all[stage].splice(position, 0, moved)
   return STAGES.flatMap((s) => all[s].map((deal, index) => ({ ...deal, position: index })))
+}
+
+/** The visible card ids of each column. */
+export type Layout = Record<Stage, number[]>
+
+/** A card or a column itself, as the thing being dragged over. */
+export type Target = number | string
+
+export const stageOf = (layout: Layout, target: Target) =>
+  STAGES.find((stage) => stage === target || layout[stage].includes(target as number))
+
+/** Makes room in another column as the card passes over it. Null if it stays in its column. */
+export function dragAcross(layout: Layout, id: number, over: Target, below: boolean) {
+  const from = stageOf(layout, id)
+  const to = stageOf(layout, over)
+  if (!from || !to || from === to) return null
+  const overIndex = layout[to].indexOf(over as number)
+  const index = overIndex < 0 ? layout[to].length : overIndex + (below ? 1 : 0)
+  const next = [...layout[to]]
+  next.splice(index, 0, id)
+  return { ...layout, [from]: layout[from].filter((x) => x !== id), [to]: next }
+}
+
+/** The move to save when a card is dropped, or null if it is back where it was. */
+export function planDrop(
+  layout: Layout,
+  saved: Layout,
+  full: Columns,
+  deal: Deal,
+  over: Target,
+): { stage: Stage; position: number; reopened: boolean } | null {
+  const stage = stageOf(layout, deal.id)
+  if (!stage) return null
+
+  let cards = layout[stage]
+  const overIndex = cards.indexOf(over as number)
+  if (overIndex >= 0) cards = arrayMove(cards, cards.indexOf(deal.id), overIndex)
+  const index = cards.indexOf(deal.id)
+  if (stage === deal.stage && index === saved[stage].indexOf(deal.id)) return null
+
+  const others = (ids: number[]) => ids.filter((x) => x !== deal.id)
+  const position = dropPosition(others(full[stage].map((d) => d.id)), others(cards), index)
+  return { stage, position, reopened: !isOpen(deal.stage) && isOpen(stage) }
 }

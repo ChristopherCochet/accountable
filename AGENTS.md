@@ -18,4 +18,9 @@ Update `docs/STATUS.md` when you finish a piece of work, and every time a decisi
 
 `npm test` runs every test: backend unit tests (pytest), frontend unit tests (Vitest) and end-to-end tests (Playwright, which starts the app itself). All three groups run even if one fails, and the command fails if any test fails.
 
-Run `npm test` and `npm run check` before calling a piece of work finished. Fix failures rather than skipping or weakening tests.
+`npm run check` runs every check and fails if any of them fails: Prettier and ESLint, ruff, a complexity limit of 15, tsc, ty, gitleaks, and `npm test` with unit test coverage of at least 80%. It needs [gitleaks](https://github.com/gitleaks/gitleaks) installed.
+
+- `npm run check:quick`: the same without the end-to-end tests, for while you work
+- `npm run format`: fixes the formatting
+
+Run `npm run check` before calling a piece of work finished. Fix failures rather than skipping or weakening tests or rules. If a rule doesn't suit the project, ask the owner first.

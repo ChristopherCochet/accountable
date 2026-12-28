@@ -1,0 +1,7 @@
+# For scanning the files on disk. The history scan does not use this, so a committed .env is caught.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env"
+paths = ['''^\.env$''']

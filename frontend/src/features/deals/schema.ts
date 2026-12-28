@@ -21,6 +21,8 @@ export const dealSchema = z
     close_date: z.iso.date('Enter a close date'),
   })
   // Won and Lost have a fixed probability, so it is not sent.
-  .transform(({ probability, ...deal }) =>
-    isOpen(deal.stage) ? { ...deal, probability } : deal,
-  )
+  .transform(({ probability, ...deal }) => (isOpen(deal.stage) ? { ...deal, probability } : deal))
+
+/** What the fields hold, and what is sent. */
+export type DealValues = z.input<typeof dealSchema>
+export type DealSaved = z.output<typeof dealSchema>

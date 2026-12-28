@@ -5,7 +5,7 @@ from email_validator import EmailNotValidError, validate_email
 from pydantic import AfterValidator, BaseModel
 
 from app.features.deals.schemas import Deal
-from app.schemas import Name, OptionalText
+from app.schemas import Name, OptionalText, unchanged
 
 Status = Literal["lead", "qualified", "customer"]
 
@@ -34,9 +34,9 @@ class ContactCreate(BaseModel):
 
 class ContactUpdate(ContactCreate):
     # Left out means unchanged. Sending null is refused.
-    name: Name = None
-    organization_id: int = None
-    status: Status = None
+    name: Name = unchanged()
+    organization_id: int = unchanged()
+    status: Status = unchanged()
 
 
 class Contact(BaseModel):

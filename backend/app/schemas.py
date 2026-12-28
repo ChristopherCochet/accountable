@@ -1,8 +1,16 @@
 """Field types shared by the areas."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from pydantic import BaseModel, BeforeValidator, StringConstraints
+from pydantic import BaseModel, BeforeValidator, Field, StringConstraints
+
+
+def unchanged() -> Any:
+    """The default of a field in an update: it may be left out, but sending null is refused.
+
+    Pydantic does not validate defaults, and services read only the fields that were sent.
+    """
+    return Field(default=None)
 
 
 def _blank_to_none(value):

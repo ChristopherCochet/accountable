@@ -83,7 +83,7 @@ frontend/
     theme/              brand tokens (CSS variables), fonts
   (Vitest tests next to the code)
 e2e/                    Playwright Test, own database, starts the app itself
-scripts/types.mjs       generates the frontend's types
+scripts/                types.mjs generates the frontend's types; gitleaks settings
 shared/rule-cases.json  example deals that both copies of the rules are tested against
 ```
 
@@ -319,11 +319,11 @@ Error messages say what to fix in plain words, such as "Enter a name", and the f
 - **Feels quick:** with the sample data, a dropped card and its totals update at once, and pages show their content within about a second.
 - **Accessible:** everything works by keyboard, focus is visible, fields have labels, small text meets 4.5:1 contrast, and color is never the only signal (late deals also say "Late").
 - **Works offline:** no requests to outside servers when the app is used.
-- **Clean code:** no lint or type errors. Ruff for Python, ESLint and the TypeScript compiler for the frontend, run together with `npm run check`.
+- **Clean code:** `npm run check` passes. Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, Ruff for Python, a cyclomatic complexity of 15 at most per function, `tsc` and `ty` for types, gitleaks for secrets, and all tests with at least 80% unit test coverage. `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes formatting.
 
 ### Before a change is done
 
-1. `npm run check` and `npm test` both pass.
+1. `npm run check` passes.
 2. New rules and validations have tests, for both accepted and refused input.
 3. The new and changed screens have been used in a real browser, with no console errors, and compared with the brand.
 4. This spec describes the change, and `docs/STATUS.md` is updated.

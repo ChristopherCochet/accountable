@@ -1,6 +1,7 @@
 """Made-up sample data, dated relative to today. `npm run seed` wipes and refills."""
 
 import random
+from collections.abc import Iterator
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import Connection, delete, insert
@@ -8,6 +9,9 @@ from sqlalchemy import Connection, delete, insert
 from app import rules
 from app.config import database_path, get_now
 from app.db import activities, contacts, deals, make_engine, migrate, organizations
+
+# Each organization's contacts, as (id, status).
+People = dict[int, list[tuple[int, str]]]
 
 ORGANIZATIONS = [
     ("Harborline Freight", "harborline", "Logistics"),
@@ -89,19 +93,30 @@ def _value(pick: random.Random) -> int:
 
 
 def _insert(connection: Connection, table, **values) -> int:
-    return connection.execute(insert(table).values(**values)).inserted_primary_key[0]
+    return connection.execute(insert(table).values(**values).returning(table.c.id)).scalar_one()
 
 
-def seed(connection: Connection, now: datetime | None = None) -> None:
-    """Replace everything with the sample data, inside the caller's transaction."""
-    now = now or get_now()
-    today = now.date()
-    pick = random.Random(7)  # the same data every time, apart from the dates
+def _past(today: date, pick: random.Random) -> datetime:
+    """A working-hours moment in the last 90 days."""
+    day = today - timedelta(days=pick.randint(1, 90))
+    return datetime.combine(day, time(pick.randint(8, 17), pick.randint(0, 59)))
 
-    for table in (activities, deals, contacts, organizations):
-        connection.execute(delete(table))
 
-    organization_ids = [
+def _add_activity(
+    connection: Connection, kind: str, description: str, occurred_at: datetime, **values
+) -> None:
+    _insert(
+        connection,
+        activities,
+        kind=kind,
+        description=description,
+        occurred_at=occurred_at,
+        **values,
+    )
+
+
+def _add_organizations(connection: Connection) -> list[int]:
+    return [
         _insert(
             connection,
             organizations,
@@ -112,7 +127,11 @@ def seed(connection: Connection, now: datetime | None = None) -> None:
         for name, domain, industry in ORGANIZATIONS
     ]
 
-    people: dict[int, list[tuple[int, str]]] = {}
+
+def _add_contacts(
+    connection: Connection, organization_ids: list[int], pick: random.Random
+) -> People:
+    people: People = {}
     for index, person in enumerate(PEOPLE):
         place = index % len(organization_ids)
         status = rules.STATUSES[index % 3]
@@ -128,11 +147,38 @@ def seed(connection: Connection, now: datetime | None = None) -> None:
             status=status,
         )
         people.setdefault(organization_ids[place], []).append((contact_id, status))
+    return people
 
+
+def _planned_deals(today: date, pick: random.Random) -> Iterator[tuple[str, str, date]]:
+    """The name, stage and close date of each deal, in the order they are added."""
+    for stage, names in OPEN_DEALS.items():
+        for name in names:
+            if name in LATE_DEALS:
+                yield name, stage, today - timedelta(days=pick.randint(2, 20))
+            else:
+                yield name, stage, today + timedelta(days=pick.randint(5, 90))
+
+    won_names = iter(WON_DEALS)
+    for months_back, wins in enumerate(WINS_BY_MONTH):
+        dates = sorted((_day_in_month(today, months_back, pick) for _ in range(wins)), reverse=True)
+        for close_date in dates:
+            yield next(won_names), "won", close_date
+
+    for index, name in enumerate(LOST_DEALS):
+        yield name, "lost", today - timedelta(days=20 + index * 55)
+
+
+def _add_deals(
+    connection: Connection,
+    organization_ids: list[int],
+    people: People,
+    today: date,
+    pick: random.Random,
+) -> list[tuple[int, str]]:
     positions = dict.fromkeys(rules.STAGES, 0)
     deal_ids: list[tuple[int, str]] = []
-
-    def add_deal(name: str, stage: str, close_date: date) -> None:
+    for name, stage, close_date in _planned_deals(today, pick):
         organization_id = organization_ids[len(deal_ids) % len(organization_ids)]
         deal_id = _insert(
             connection,
@@ -148,40 +194,24 @@ def seed(connection: Connection, now: datetime | None = None) -> None:
         )
         positions[stage] += 1
         deal_ids.append((deal_id, stage))
+    return deal_ids
 
-    for stage, names in OPEN_DEALS.items():
-        for name in names:
-            if name in LATE_DEALS:
-                close_date = today - timedelta(days=pick.randint(2, 20))
-            else:
-                close_date = today + timedelta(days=pick.randint(5, 90))
-            add_deal(name, stage, close_date)
 
-    won_names = iter(WON_DEALS)
-    for months_back, wins in enumerate(WINS_BY_MONTH):
-        dates = sorted((_day_in_month(today, months_back, pick) for _ in range(wins)), reverse=True)
-        for close_date in dates:
-            add_deal(next(won_names), "won", close_date)
-
-    for index, name in enumerate(LOST_DEALS):
-        add_deal(name, "lost", today - timedelta(days=20 + index * 55))
-
-    all_contacts = [contact for group in people.values() for contact in group]
+def _add_activities(
+    connection: Connection,
+    all_contacts: list[tuple[int, str]],
+    deal_ids: list[tuple[int, str]],
+    now: datetime,
+    pick: random.Random,
+) -> None:
+    """Notes, calls, emails and follow-ups that people logged."""
+    today = now.date()
 
     def past() -> datetime:
-        """A working-hours moment in the last 90 days."""
-        day = today - timedelta(days=pick.randint(1, 90))
-        return datetime.combine(day, time(pick.randint(8, 17), pick.randint(0, 59)))
+        return _past(today, pick)
 
     def add_activity(kind: str, description: str, occurred_at: datetime, **values) -> None:
-        _insert(
-            connection,
-            activities,
-            kind=kind,
-            description=description,
-            occurred_at=occurred_at,
-            **values,
-        )
+        _add_activity(connection, kind, description, occurred_at, **values)
 
     def subject(index: int) -> dict[str, int]:
         if index % 3 == 0:
@@ -216,18 +246,44 @@ def seed(connection: Connection, now: datetime | None = None) -> None:
             **subject(index + 7),
         )
 
+
+def _add_system_entries(
+    connection: Connection,
+    all_contacts: list[tuple[int, str]],
+    deal_ids: list[tuple[int, str]],
+    today: date,
+    pick: random.Random,
+) -> None:
+    """The entries the app writes itself, matching where each record is now."""
     # Stage moves for some deals, matching where each one is now.
     moved = [deal for deal in deal_ids if deal[1] in ("qualified", "proposal", "negotiation")][:8]
     moved += [deal for deal in deal_ids if deal[1] == "won"][:3]
     for deal_id, stage in moved:
         previous = rules.STAGES[min(rules.STAGES.index(stage), 4) - 1]
         text = f"Moved from {rules.STAGE_NAMES[previous]} to {rules.STAGE_NAMES[stage]}"
-        add_activity("stage_change", text, past(), deal_id=deal_id)
+        _add_activity(connection, "stage_change", text, _past(today, pick), deal_id=deal_id)
 
     qualified = [contact for contact in all_contacts if contact[1] == "qualified"][:3]
     for contact_id, _status in qualified:
         text = "Status changed from Lead to Qualified"
-        add_activity("status_change", text, past(), contact_id=contact_id)
+        _add_activity(connection, "status_change", text, _past(today, pick), contact_id=contact_id)
+
+
+def seed(connection: Connection, now: datetime | None = None) -> None:
+    """Replace everything with the sample data, inside the caller's transaction."""
+    now = now or get_now()
+    today = now.date()
+    pick = random.Random(7)  # the same data every time, apart from the dates
+
+    for table in (activities, deals, contacts, organizations):
+        connection.execute(delete(table))
+
+    organization_ids = _add_organizations(connection)
+    people = _add_contacts(connection, organization_ids, pick)
+    deal_ids = _add_deals(connection, organization_ids, people, today, pick)
+    all_contacts = [contact for group in people.values() for contact in group]
+    _add_activities(connection, all_contacts, deal_ids, now, pick)
+    _add_system_entries(connection, all_contacts, deal_ids, today, pick)
 
 
 def reset(path) -> None:

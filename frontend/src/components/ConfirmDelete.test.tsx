@@ -20,7 +20,9 @@ function show() {
 describe('ConfirmDelete', () => {
   it('lists what goes with the record', () => {
     show()
-    expect(screen.getByText('This also deletes 4 contacts, 1 deal and 23 activities.')).toBeVisible()
+    expect(
+      screen.getByText('This also deletes 4 contacts, 1 deal and 23 activities.'),
+    ).toBeVisible()
   })
 
   it('deletes nothing on Cancel', async () => {

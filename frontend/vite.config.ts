@@ -18,5 +18,17 @@ export default defineConfig({
     environment: 'jsdom',
     allowOnly: false,
     setupFiles: ['./src/testSetup.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      // Generated types and the tests' own helpers.
+      exclude: [
+        'src/api/schema.ts',
+        'src/**/*.test.{ts,tsx}',
+        'src/testSetup.ts',
+        'src/testUtils.tsx',
+      ],
+      thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
+    },
   },
 })

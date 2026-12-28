@@ -8,5 +8,7 @@ export const KIND_NAMES: Record<Activity['kind'], string> = {
   status_change: 'Status change',
 }
 
+export type UserKind = 'note' | 'call' | 'email'
+
 export const isSystem = (kind: Activity['kind']) =>
   kind === 'stage_change' || kind === 'status_change'

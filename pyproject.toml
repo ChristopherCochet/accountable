@@ -22,10 +22,16 @@ line-length = 100
 src = ["backend"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "F", "I", "UP", "B", "SIM", "C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ty.environment]
+root = ["backend"]
 
 [tool.alembic]
 script_location = "backend/migrations"
@@ -34,5 +40,7 @@ script_location = "backend/migrations"
 dev = [
     "httpx2>=2.18.2",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]

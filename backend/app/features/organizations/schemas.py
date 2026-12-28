@@ -6,7 +6,7 @@ from pydantic import AfterValidator, BaseModel
 
 from app.features.contacts.schemas import Contact
 from app.features.deals.schemas import Deal
-from app.schemas import Name, OptionalText
+from app.schemas import Name, OptionalText, unchanged
 
 
 def web_address(value: str | None) -> str | None:
@@ -43,7 +43,7 @@ class OrganizationCreate(BaseModel):
 
 class OrganizationUpdate(OrganizationCreate):
     # Left out means unchanged. Sending null is refused.
-    name: Name = None
+    name: Name = unchanged()
 
 
 class Organization(BaseModel):

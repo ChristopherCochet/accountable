@@ -6,8 +6,18 @@ import { FormPanel } from '../../components/FormPanel'
 import { useSaveForm } from '../../components/useSaveForm'
 import { toIsoDateTime } from '../../format'
 import { useSaveActivity } from './hooks'
-import { KIND_NAMES } from './kinds'
+import { isSystem, KIND_NAMES, type UserKind } from './kinds'
 import { activitySchema } from './schema'
+
+/** What the form starts with: the entry being edited, or a new note made now. */
+function startingValues(activity?: Activity) {
+  return {
+    kind: activity && !isSystem(activity.kind) ? (activity.kind as UserKind) : 'note',
+    description: activity?.description ?? '',
+    occurred_at: activity?.occurred_at.slice(0, 16) ?? toIsoDateTime(new Date()),
+    follow_up_date: activity?.follow_up_date ?? '',
+  }
+}
 
 export function ActivityForm({
   activity,
@@ -21,14 +31,7 @@ export function ActivityForm({
 }) {
   const form = useForm({
     resolver: zodResolver(activitySchema),
-    defaultValues: {
-      kind: activity && activity.kind !== 'stage_change' && activity.kind !== 'status_change'
-        ? activity.kind
-        : 'note',
-      description: activity?.description ?? '',
-      occurred_at: activity?.occurred_at.slice(0, 16) ?? toIsoDateTime(new Date()),
-      follow_up_date: activity?.follow_up_date ?? '',
-    },
+    defaultValues: startingValues(activity),
   })
   const save = useSaveActivity(activity?.id)
   const { submit, error, saving } = useSaveForm(

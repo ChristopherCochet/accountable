@@ -47,7 +47,12 @@ function StageTip({ funnel, index }: { funnel: FunnelStage[]; index: number }) {
         ['Average deal', <Money value={count ? Math.round(value / count) : 0} />],
         [`Share of ${STAGE_NAMES[funnel[0].stage]} value`, share(value, funnel[0].value)],
         ...(before
-          ? [[`Kept from ${STAGE_NAMES[before.stage]}`, share(value, before.value)] as [string, string]]
+          ? [
+              [`Kept from ${STAGE_NAMES[before.stage]}`, share(value, before.value)] as [
+                string,
+                string,
+              ],
+            ]
           : []),
       ]}
     />
@@ -67,29 +72,29 @@ export function River({ funnel }: { funnel: FunnelStage[] }) {
   return (
     <>
       <div className="relative">
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        preserveAspectRatio="none"
-        className="block h-[250px] w-full"
-        role="img"
-        aria-label="River of the value reaching each stage, from New to Won"
-      >
-        {funnel.map((stage, index) => (
-          <path
-            key={stage.stage}
-            data-stage={stage.stage}
-            data-height={Math.round(heights[index])}
-            fill={STAGE_STYLES[stage.stage].color}
-            opacity={active === null || active === index ? 1 : 0.45}
-            d={segment(
-              index * width,
-              (index + 1) * width,
-              heights[index],
-              heights[index + 1] ?? heights[index],
-            )}
-          />
-        ))}
-      </svg>
+        <svg
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          preserveAspectRatio="none"
+          className="block h-[250px] w-full"
+          role="img"
+          aria-label="River of the value reaching each stage, from New to Won"
+        >
+          {funnel.map((stage, index) => (
+            <path
+              key={stage.stage}
+              data-stage={stage.stage}
+              data-height={Math.round(heights[index])}
+              fill={STAGE_STYLES[stage.stage].color}
+              opacity={active === null || active === index ? 1 : 0.45}
+              d={segment(
+                index * width,
+                (index + 1) * width,
+                heights[index],
+                heights[index + 1] ?? heights[index],
+              )}
+            />
+          ))}
+        </svg>
         {/* Full-height hover areas, so a thin stage is as easy to point at as a tall one. */}
         <div className="absolute inset-0 grid grid-cols-5" onMouseLeave={() => setActive(null)}>
           {funnel.map((stage, index) => (
@@ -103,13 +108,17 @@ export function River({ funnel }: { funnel: FunnelStage[] }) {
                 onBlur={() => setActive(null)}
               />
               <span className="num pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white px-2.5 py-1 text-sm font-semibold shadow-sm">
-                {index ? share(stage.value, funnel[index - 1].value) : share(stage.value, stage.value)}
+                {index
+                  ? share(stage.value, funnel[index - 1].value)
+                  : share(stage.value, stage.value)}
                 <span className="sr-only">
                   {index ? ` kept from ${STAGE_NAMES[funnel[index - 1].stage]}` : ' starting value'}
                 </span>
               </span>
               {active === index && (
-                <div className={`pointer-events-none absolute top-2 z-10 ${tipPlace(index, funnel.length - 1)}`}>
+                <div
+                  className={`pointer-events-none absolute top-2 z-10 ${tipPlace(index, funnel.length - 1)}`}
+                >
                   <StageTip funnel={funnel} index={index} />
                 </div>
               )}

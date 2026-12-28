@@ -4,7 +4,7 @@
 
 ## Running the app
 
-Install these first: [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome (only the tests need Chrome).
+Install these first: [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv/) and Google Chrome (only the tests need Chrome). To run `npm run check`, also install [gitleaks](https://github.com/gitleaks/gitleaks).
 
 Once, after getting the code (needs the internet):
 
@@ -22,12 +22,12 @@ Wait for the line `Application startup complete`, then open http://localhost:517
 
 - **Stop:** press `Ctrl+C` in the terminal.
 - **Reset to the sample data:** `npm run seed` (this removes your changes).
-- **Tests:** `npm test`. **Code checks:** `npm run check`. Neither touches your data.
+- **Tests:** `npm test`. **All checks and tests:** `npm run check` (`npm run check:quick` skips the browser tests). **Fix formatting:** `npm run format`. None of them touches your data.
 
 ## Done
 
 - Build phases 1 to 9 of `docs/changes/mvp/plan.md`: skeleton, data layer, organizations, contacts, deals, activities and timelines, pipeline, dashboard, polish.
-- Tests: 84 backend (pytest), 68 frontend (Vitest), 30 end to end (Playwright). `npm test` and `npm run check` pass.
+- Tests: 84 backend (pytest), 105 frontend (Vitest), 30 end to end (Playwright). Unit test coverage: backend 98%, frontend 88% to 95%. `npm run check` passes.
 - Run instructions followed from a fresh copy. Each section loaded in under a second, with no console errors and no requests to outside servers.
 - Screens checked by eye at 1440, 1280 and 1024 px. `npm test` saves the pictures in `screenshots/`.
 
@@ -74,6 +74,9 @@ The React app in `frontend/` calls the FastAPI backend in `backend/` under `/api
 
 The main choices so far, newest first. Details are in `docs/spec.md`.
 
+- **2026-12-28, one check command:** `npm run check` runs formatting, lint, complexity (15 at most), types, secrets and all tests with 80% unit coverage. Coverage is measured on statements, branches, functions and lines, for backend and frontend separately.
+- **2026-12-28, scrolling lists:** the accessibility rule on `tabIndex` also allows `region`, so the dashboard's scrolling lists can take keyboard focus.
+- **2026-12-28, secrets scan:** the files on disk are scanned with the root `.env` allowed. The git history is scanned with no exceptions, so a committed `.env` is caught.
 - **2026-12-28, coding standards:** `docs/STANDARDS.md` sets how code is written, and `AGENTS.md` points to it.
 - **2026-12-28, docs layout:** `docs/spec.md` describes the whole product as it stands and is read first. Each change keeps its intent and plan in `docs/changes/<branch name>/`, and only the current change's folder is read. Review flags code the spec doesn't describe.
 - **2026-12-28, organization names:** the backend ignores upper and lower case for accented letters too. SQLite's own rule only covers A to Z and stays as a safety net.

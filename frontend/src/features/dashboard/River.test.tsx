@@ -35,7 +35,7 @@ describe('River', () => {
     expect(screen.getByText('kept from Proposal').parentElement).toHaveTextContent('0%')
   })
 
-  it('shows a stage\'s details while it is hovered', () => {
+  it("shows a stage's details while it is hovered", () => {
     const funnel: FunnelStage[] = [
       { stage: 'new', value: 1000, count: 4 },
       { stage: 'qualified', value: 500, count: 1 },

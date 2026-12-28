@@ -3,7 +3,10 @@ import type { ReactNode } from 'react'
 /** The details box shown on hover, shared by the river and the charts. */
 export function ChartTip({ title, rows }: { title: string; rows: [string, ReactNode][] }) {
   return (
-    <div role="tooltip" className="rounded-xl bg-white px-3 py-2 text-sm whitespace-nowrap shadow-lg">
+    <div
+      role="tooltip"
+      className="rounded-xl bg-white px-3 py-2 text-sm whitespace-nowrap shadow-lg"
+    >
       <p className="font-semibold">{title}</p>
       <dl>
         {rows.map(([label, value]) => (

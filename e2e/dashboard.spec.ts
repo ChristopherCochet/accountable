@@ -47,7 +47,7 @@ test('winning a deal changes the figures and charts', async ({ page }) => {
   await expect.poll(() => read(figure(page, 'Open pipeline'))).toBe(open - 1234)
   expect(await chartNow(page, 'Revenue won per month')).toBe(revenue + 1234)
   expect(await chartNow(page, 'Deals won per month')).toBe(count + 1)
-  await expect(page.getByRole('region', { name: 'Recent activity' })).toContainText(
+  await expect(page.getByRole('region', { name: 'Recent activity', exact: true })).toContainText(
     'Moved from New to Won',
   )
 })
@@ -104,7 +104,7 @@ test('hovering shows details, and the lists scroll', async ({ page }) => {
     await expect(tip).toContainText('Revenue won')
   }
 
-  const list = page.getByRole('list', { name: 'Recent activity list' })
+  const list = page.getByRole('region', { name: 'Recent activity list' })
   await list.hover()
   await page.mouse.wheel(0, 200)
   await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)

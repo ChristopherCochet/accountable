@@ -14,13 +14,7 @@ class ActivityService:
         self.activities = ActivityRepository(connection)
 
     def create(self, data: ActivityCreate):
-        if (data.contact_id is None) == (data.deal_id is None):
-            raise Invalid("Choose one contact or one deal")
-        if data.contact_id is not None:
-            if ContactRepository(self.connection).get(data.contact_id) is None:
-                raise Invalid("Choose a contact", field="contact_id")
-        elif DealRepository(self.connection).get(data.deal_id) is None:
-            raise Invalid("Choose a deal", field="deal_id")
+        self._check_record(data.contact_id, data.deal_id)
         self._check_done(data.follow_up_done, data.follow_up_date)
         return self.activities.get(self.activities.insert(data.model_dump()))
 
@@ -37,6 +31,17 @@ class ActivityService:
     def delete(self, activity_id: int) -> None:
         self._user_entry(activity_id)
         self.activities.delete(activity_id)
+
+    def _check_record(self, contact_id: int | None, deal_id: int | None) -> None:
+        """An entry is about exactly one contact or one deal, which must exist."""
+        if contact_id is not None and deal_id is None:
+            if ContactRepository(self.connection).get(contact_id) is None:
+                raise Invalid("Choose a contact", field="contact_id")
+        elif deal_id is not None and contact_id is None:
+            if DealRepository(self.connection).get(deal_id) is None:
+                raise Invalid("Choose a deal", field="deal_id")
+        else:
+            raise Invalid("Choose one contact or one deal")
 
     def _user_entry(self, activity_id: int):
         activity = self.activities.get(activity_id)

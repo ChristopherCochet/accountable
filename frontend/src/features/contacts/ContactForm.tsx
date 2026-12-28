@@ -21,17 +21,21 @@ export function ContactForm(props: Props) {
   return <Fields {...props} organizations={organizations.data} />
 }
 
+function startingValues(contact?: Contact) {
+  return {
+    name: contact?.name ?? '',
+    organization_id: String(contact?.organization_id ?? ''),
+    email: contact?.email ?? '',
+    phone: contact?.phone ?? '',
+    job_title: contact?.job_title ?? '',
+    status: contact?.status ?? 'lead',
+  }
+}
+
 function Fields({ contact, onClose, organizations }: Props & { organizations: Organization[] }) {
   const form = useForm({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: contact?.name ?? '',
-      organization_id: String(contact?.organization_id ?? ''),
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      status: contact?.status ?? 'lead',
-    },
+    defaultValues: startingValues(contact),
   })
   const save = useSaveContact(contact?.id)
   const { submit, error, saving } = useSaveForm(form, save.mutateAsync, onClose)
